@@ -33,7 +33,7 @@ The arm, camera, calibration and URDF are set up and verified on the Mac. The ex
 | 7 | URDF vs real arm alignment: zero pose, six joint directions, tip | Done | |
 | 8 | Quest 3 controller pose streaming to the Mac | Planned | Verify the StairVLA WebXR page and server on the Quest and Mac |
 | 9 | Retarget controller pose to the arm with IK (clutch, limits, smoothing) | Not started | |
-| 10 | Wrap as a LeRobot teleoperator for recording | Not started | |
+| 10 | Integrate demonstration recording into Step 8 | Not started | Adapt the recorder or implement a LeRobot teleoperator |
 | 11 | Record about 50 demos of a box-transfer task | Not started | |
 | 12 | Train ACT on a cloud GPU | Not started | |
 | 13 | Evaluate on the robot and iterate | Not started | |
@@ -343,7 +343,7 @@ python align_check.py
 
 Not checked: the gripper jaw joint (driven directly by the trigger, not by IK) and workspace accuracy beyond the tested motions.
 
-### Step 8: Quest 3 teleoperation on the AM-ARM200
+### Step 8: Quest 3 teleoperation and demonstration recording
 
 The Quest 3 sends controller poses and buttons to the Mac over Wi-Fi. The Mac converts that input into joint targets and sends them over USB-C to the Waveshare servo adapter. The adapter drives the AM-ARM200 over its Feetech servo bus and needs its separate 12 V supply.
 
@@ -442,15 +442,22 @@ Implement the Mac loop as an AM-ARM200 adapter around the StairVLA stream. Use t
 2. **First powered test.** Clear the workspace, give the arm a verified starting pose with clearance, and keep the power cutoff within reach. Start with small translation on one axis at a time. Confirm the physical direction, that releasing the grip stops target advancement, and that regripping produces no jump.
 3. **Test interruption and recovery.** At low speed in the clear workspace, stop controller tracking or close the browser. Confirm that commanded motion stops and that the reconnect does not resume motion until a fresh clutch press. Verify the behavior on an unachievable target.
 4. **Enable rotation and gripper in stages.** Verify one small wrist rotation at a time, then test the calibrated trigger mapping separately. Finish with a short combined motion and repeat the clutch and tracking-loss checks.
-5. **Log the result.** Record the serial port, joint order, controller-to-base axis mapping, workspace limits, scale, controller and control-loop rates, timeout and gripper settings. Mark Step 8 complete after the physical arm follows the right controller and stops advancing targets on release or tracking loss. Then wrap the adapter as a LeRobot teleoperator for ACT demonstration recording.
+5. **Log the result.** Record the serial port, joint order, controller-to-base axis mapping, workspace limits, scale, controller and control-loop rates, timeout and gripper settings. Confirm the physical arm follows the right controller and stops advancing targets on release or tracking loss. Then integrate recording as described below.
+
+#### 8.6 Record demonstrations for ACT
+
+StairVLA provides a complete Quest teleoperation and LeRobot v3 recording workflow for PiperX, including episode start, save and discard controls, a dataset writer, joint states, actions and camera frames. Its `record.py` instantiates the PiperX robot and controller, so AM-ARM200 support must be implemented before recording on this robot. The upstream recorder can serve as a reference for episode controls and data layout. [StairVLA recorder](https://github.com/Dicomsky/StairVLA/blob/c128495cf8c9882734d2d8e21ed7db3435d96920/examples/PiperX/teleoperation/record.py)
+
+1. Integrate the verified Quest-to-AM-ARM200 controller with the installed LeRobot recording workflow. Implement a LeRobot teleoperator adapter, or adapt StairVLA's recorder and dataset writer to use the AM-ARM200 robot interface and action names. Confirm the chosen dataset version is accepted by the installed ACT training code.
+2. Configure the USB camera and record synchronized frames containing camera images, measured six-joint and gripper positions, and the actual joint and gripper commands sent. Keep the joint order, units, camera names, image size, task label and recording rate consistent throughout the dataset.
+3. Add and test episode start, save and discard controls. If using StairVLA's recorder as a reference, adapt its PiperX homing and camera assumptions to the AM-ARM200. Verify saved episodes can be opened and replayed or inspected, and confirm camera frames and actions match the performed movement.
+4. Record a short pilot episode, check timing and data fields, then record about 50 demonstrations of one box-transfer task. Save the exact configuration and task description with the dataset.
 
 ### Roadmap
 
-1. Complete the Step 8 Quest-to-arm checks.
-2. Wrap the adapter as a LeRobot teleoperator and confirm the wrist camera works during recording.
-3. Record about 50 demonstrations of one box-transfer task. See `docs/alohamini/am-arm200.md`, section 5, for the record flow.
-4. Train ACT on a cloud GPU and copy the checkpoint to the Mac.
-5. Evaluate about 20 runs per ACT checkpoint on the robot. Change one thing at a time (data, chunk size, cameras) and repeat.
+1. Complete Step 8, including teleoperation and demonstration recording.
+2. Train ACT on a cloud GPU and copy the checkpoint to the Mac.
+3. Evaluate about 20 runs per ACT checkpoint on the robot. Change one thing at a time (data, chunk size, cameras) and repeat.
 
 ## Trial 2 · Full MicronBot with ACT
 
