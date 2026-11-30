@@ -16,7 +16,7 @@ MicronBot adapts the AlohaMini dual-arm mobile robot for assembly and test wareh
 
 Trial 1 follows `am-arm200.md`: one follower arm and one camera on the Mac, driven by Quest 3 controllers.
 
-**Goal.** Train and evaluate ACT on a single-arm box-transfer task.
+**Goal.** Train and evaluate ACT to pick up a red object and place it in a box with the single arm.
 
 ### Status
 
@@ -449,7 +449,7 @@ StairVLA provides a complete Quest teleoperation and LeRobot v3 recording workfl
 1. Integrate the verified Quest-to-AM-ARM200 controller with the installed LeRobot recording workflow. Implement a LeRobot teleoperator adapter, or adapt StairVLA's recorder and dataset writer to use the AM-ARM200 robot interface and action names. Confirm the chosen dataset version is accepted by the installed ACT training code.
 2. Configure the USB camera and record synchronized frames containing camera images, measured six-joint and gripper positions, and the actual joint and gripper commands sent. Keep the joint order, units, camera names, image size, task label and recording rate consistent throughout the dataset.
 3. Add and test episode start, save and discard controls. If using StairVLA's recorder as a reference, adapt its PiperX homing and camera assumptions to the AM-ARM200. Verify saved episodes can be opened and replayed or inspected, and confirm camera frames and actions match the performed movement.
-4. Record a short pilot episode, check timing and data fields, then record about 50 demonstrations of one box-transfer task. Save the exact configuration and task description with the dataset.
+4. Record a short pilot episode, check timing and data fields, then record about 50 demonstrations of picking up a red object and placing it in a box. Save the exact configuration and task description with the dataset.
 
 ### Step 9: Check the demonstration dataset
 
@@ -487,7 +487,7 @@ lerobot-train \
 
 ### Step 11: Evaluate ACT on the arm
 
-1. Connect the calibrated follower and the same camera setup used for recording. Confirm the current serial port, starting pose and workspace. Define success as a completed box transfer.
+1. Connect the calibrated follower and the same camera setup used for recording. Confirm the current serial port, starting pose and workspace. Define success as picking up the red object and placing it inside the box.
 2. Check `lerobot-rollout --help`, then replace the port, checkpoint path and task description in the AM-ARM200 guide's command. Confirm that the installed version supports the Mac's available inference device.
 
 ```bash
