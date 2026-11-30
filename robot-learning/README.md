@@ -7,7 +7,7 @@ MicronBot adapts the AlohaMini dual-arm mobile robot for assembly and test wareh
 | | Trial 1 · MicronArm with ACT | Trial 2 · Full MicronBot with ACT | Trial 3 · Full MicronBot with pi_0 and GR00T |
 | --- | --- | --- | --- |
 | Scope | One AM-ARM200 follower arm and one camera | Two arms, cameras, lift and mobile base | Same full-robot setup and tasks as Trial 2 |
-| Training | Train ACT on single-arm demonstrations | Train a separate ACT baseline on full-robot demonstrations | Fine-tune pretrained pi_0 and GR00T on the Trial 2 dataset |
+| Training | Train ACT on single-arm demonstrations on an AutoDL cloud GPU | Train a separate ACT baseline on full-robot demonstrations on an AutoDL cloud GPU | Fine-tune pretrained pi_0 and GR00T on the Trial 2 dataset on AutoDL cloud GPUs |
 | Connection | Mac connects directly to the servo adapter and camera over USB | Raspberry Pi 5 hosts the robot, and the Mac connects over the local network | Same hardware and network as Trial 2 |
 | Reference | [AM-ARM200 setup](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md) | [AlohaMini setup](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/alohamini.md) | Same AlohaMini setup as Trial 2 |
 | State | Arm, camera and URDF verified. Quest test and ACT training pending. | Planned. Pi SSH access is the first blocker. | Planned after the full-robot ACT baseline. |
@@ -39,7 +39,7 @@ The arm, camera, calibration and URDF are set up and verified on the Mac. The ex
 | 7 | Check URDF alignment against the arm | Done | Zero pose, six joint directions and tip |
 | 8 | Quest teleoperation and demonstration recording | Not started | StairVLA server passed a local simulated-input check. Quest-to-Mac streaming, the AM-ARM200 adapter, physical control and recording remain to be implemented or verified. An earlier Quest server is a prototype. |
 | 9 | Check the demonstration dataset | Not started | Follows recording in Step 8 |
-| 10 | Train ACT | Not started | Planned on a CUDA GPU |
+| 10 | Train ACT | Not started | Planned on an AutoDL cloud GPU |
 | 11 | Evaluate ACT on the arm | Not started | About 20 attempts per checkpoint, then iterate |
 
 ### Architecture
@@ -477,9 +477,24 @@ lerobot-dataset-viz --repo-id <HF_USER>/<DATASET_NAME> \
   --episode-index 0 --display-compressed-images
 ```
 
+### Cloud GPU selection
+
+All ACT training and pi_0 and GR00T post-training and fine-tuning run on [AutoDL](https://autodl.com/home). Recording stays on the robot-connected Mac. Inference location is determined separately during evaluation.
+
+| Workload | Starting AutoDL instance | Notes |
+| --- | --- | --- |
+| Trial 1 and 2 ACT | 1× RTX 4090, 24 GB | Start with one GPU and monitor VRAM for the actual batch size and camera setup. |
+| Trial 3 pi_0 LoRA | 1× RTX 4090, 24 GB | openpi lists more than 22.5 GB VRAM. This leaves little headroom, so reduce batch size if necessary or use an 80 GB GPU. |
+| Trial 3 GR00T N1.7 | 1× A100, 80 GB | NVIDIA lists 40 GB+ for default fine-tuning. 80 GB provides additional headroom for this robot's camera and action configuration. |
+| pi_0 full fine-tuning | 1× A100, 80 GB | Use if full fine-tuning is chosen. openpi lists more than 70 GB VRAM. |
+
+Choose an available pay-as-you-go instance for the run, review the current GPU, storage and networking charges on AutoDL, and retain datasets and checkpoints in persistent storage. GPU availability, price and required memory depend on the instance and training settings. Validate with a short run before committing to a longer session.
+
+Sources: [openpi hardware requirements](https://github.com/Physical-Intelligence/openpi), [NVIDIA GR00T hardware recommendations](https://github.com/NVIDIA/Isaac-GR00T/blob/main/getting_started/hardware_recommendation.md), [AutoDL billing documentation](https://autodl.com/docs/price/).
+
 ### Step 10: Train ACT
 
-1. Set up a CUDA-capable GPU machine with the same `lerobot_alohamini` fork and dependencies. Record the Git revision and package versions. Transfer the complete dataset or make it accessible through its Hugging Face dataset ID.
+1. Rent an AutoDL cloud GPU instance with the same `lerobot_alohamini` fork and dependencies. Record the Git revision and package versions. Transfer the complete dataset or make it accessible through its Hugging Face dataset ID.
 2. Verify the dataset opens and the image fields, joint order and action dimensions match the recorded configuration. Check `lerobot-train --help` for the local dataset path option supported by the installed version.
 3. Replace the example IDs with your own and start ACT training using the command from the AM-ARM200 guide.
 
@@ -597,7 +612,7 @@ The Quest stream, the retargeting math, the IK and the URDF tooling carry over u
 - The Step 8 StairVLA WebXR page and server, which stream controller pose, trigger and grip to the Mac
 - The clutch retargeting math and the `RobotKinematics` IK with `placo`
 - The URDF, `build_urdf.py`, `patch_limits.py` and the `gripper_tip` frame
-- The LeRobot workflow for recording and evaluation on the Mac and training on a cloud GPU
+- The LeRobot workflow for recording and evaluation on the Mac and training on an AutoDL cloud GPU
 
 **Changes**
 
@@ -673,11 +688,11 @@ The first blocker is getting SSH access to the Pi. None of these steps has been 
 
 7. **Rerun the alignment check** on the new robot object, then port the Quest control loop to it through `ArmInterface`.
 8. **Record full-robot demonstrations** with the Quest teleoperator in LeRobot format. Keep camera views, joint states and action definitions consistent, and label each task in language for Trial 3.
-9. **Train ACT on the full-robot dataset** on a cloud GPU. Evaluate the checkpoint on about 20 runs and record the setup and success criteria for Trial 3.
+9. **Train ACT on the full-robot dataset** on an AutoDL cloud GPU. Evaluate the checkpoint on about 20 runs and record the setup and success criteria for Trial 3.
 
 ## Trial 3 · Full MicronBot with pi_0 and GR00T
 
-After Trial 2 establishes the full-robot ACT baseline, fine-tune pretrained pi_0 and GR00T on the same full-robot demonstrations. Use the same hardware, tasks and evaluation protocol to compare both models with ACT.
+After Trial 2 establishes the full-robot ACT baseline, fine-tune pretrained pi_0 and GR00T on AutoDL cloud GPUs using the same full-robot demonstrations. Use the same hardware, tasks and evaluation protocol to compare both models with ACT.
 
 ```mermaid
 flowchart LR
@@ -690,15 +705,15 @@ flowchart LR
 
 | Model | Role | What it is | Fine-tune hardware |
 | --- | --- | --- | --- |
-| ACT | Baseline, trained from scratch | Small policy in LeRobot, action chunking with a CVAE | Cloud GPU (a Mac cannot train it) |
-| pi_0 | Trial 3 pretrained model | 3B-parameter flow-matching vision-language-action model from Physical Intelligence, via [openpi](https://github.com/Physical-Intelligence/openpi) or LeRobot's [pi0](https://huggingface.co/docs/lerobot/pi0) | openpi README: LoRA needs more than 22.5 GB (RTX 4090 class), full fine-tuning more than 70 GB (A100 or H100) |
-| GR00T N1.7 | Trial 3 pretrained model | 3B-parameter open vision-language-action model from NVIDIA, with a Cosmos-Reason2-2B backbone and a diffusion transformer action head ([Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T)) | 1 or more GPUs with 40 GB+ VRAM; inference needs 16 GB+ |
+| ACT | Baseline, trained from scratch | Small policy in LeRobot, action chunking with a CVAE | AutoDL: 1× RTX 4090, 24 GB |
+| pi_0 | Trial 3 pretrained model | 3B-parameter flow-matching vision-language-action model from Physical Intelligence, via [openpi](https://github.com/Physical-Intelligence/openpi) or LeRobot's [pi0](https://huggingface.co/docs/lerobot/pi0) | AutoDL: 1× RTX 4090, 24 GB for LoRA; A100 80 GB for full fine-tuning |
+| GR00T N1.7 | Trial 3 pretrained model | 3B-parameter open vision-language-action model from NVIDIA, with a Cosmos-Reason2-2B backbone and a diffusion transformer action head ([Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T)) | AutoDL: 1× A100, 80 GB for fine-tuning; inference needs 16 GB+ |
 
 ### Steps
 
 1. **Reuse the full-robot dataset and ACT baseline from Trial 2.** Keep the camera views, joint states, action definitions and task labels consistent across both fine-tuning runs.
-2. **Fine-tune pi_0.** Start with LoRA, which fits a single 24 GB-class GPU, and use the LeRobot or openpi training path with our dataset.
-3. **Fine-tune GR00T.** Its data is a variant of the LeRobot v2 layout with an extra `meta/modality.json`, and `convert_v3_to_v2.py` converts LeRobot v3 data. Register the robot with the `NEW_EMBODIMENT` tag and a modality config, using `examples/SO100/so100_config.py` as the closest example. The base model needs gated Hugging Face access to `nvidia/Cosmos-Reason2-2B`. The repo's single-GPU example:
+2. **Fine-tune pi_0.** On AutoDL, start with LoRA on one RTX 4090 (24 GB) using the LeRobot or openpi training path with our dataset. Monitor memory and reduce batch size if needed.
+3. **Fine-tune GR00T on an AutoDL GPU.** Its data is a variant of the LeRobot v2 layout with an extra `meta/modality.json`, and `convert_v3_to_v2.py` converts LeRobot v3 data. Register the robot with the `NEW_EMBODIMENT` tag and a modality config, using `examples/SO100/so100_config.py` as the closest example. The base model needs gated Hugging Face access to `nvidia/Cosmos-Reason2-2B`. The repo's single-GPU example:
 
    ```bash
    CUDA_VISIBLE_DEVICES=0 uv run python \
@@ -716,7 +731,6 @@ flowchart LR
 
 - How pi_0 and GR00T handle the full robot’s action space and camera inputs.
 - Where inference runs: a cloud GPU server, or a local GPU machine with the Mac as the client.
-- Which cloud GPU to rent for fine-tuning, given the 22.5 GB (pi_0 LoRA) and 40 GB (GR00T) minimums above.
 
 Sources: [openpi README](https://github.com/Physical-Intelligence/openpi), [LeRobot pi0 docs](https://huggingface.co/docs/lerobot/pi0), [Isaac-GR00T README](https://github.com/NVIDIA/Isaac-GR00T).
 

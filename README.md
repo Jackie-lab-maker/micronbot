@@ -8,7 +8,7 @@ MicronBot adapts the AlohaMini2 mobile robot for assembly and test warehouse tas
 
 ## Robot learning
 
-Trial 1 uses one arm to pick up a red object and place it in a box. Trial 2 extends ACT to the full robot. Trial 3 plans to fine-tune pi_0 and GR00T on full-robot demonstrations.
+Trial 1 uses one arm to pick up a red object and place it in a box. Trial 2 extends ACT to the full robot. Trial 3 plans to fine-tune pi_0 and GR00T on full-robot demonstrations. All ACT training and model fine-tuning will run on [AutoDL cloud GPUs](https://autodl.com/home).
 
 The [robot-learning README](robot-learning/README.md) contains setup steps, current status, teleoperation and training plans.
 
