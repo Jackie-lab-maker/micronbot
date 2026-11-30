@@ -2,20 +2,21 @@
 
 Nov 23, 2026 · Jackie
 
-This doc records three robot-learning trials on MicronBot (the third is optional), an adaptation of the AlohaMini dual-arm mobile robot for assembly and test warehouse work. Both use Quest 3 controllers as a fake leader arm, with no physical leader arm.
+MicronBot adapts the AlohaMini dual-arm mobile robot for assembly and test warehouse work. Quest 3 controllers provide teleoperation for collecting demonstrations.
 
-|  | Trial 1: MicronArm | Trial 2: MicronBot | Trial 3 (optional): Autonomous base |
+| | Trial 1 · MicronArm with ACT | Trial 2 · Full MicronBot with ACT | Trial 3 · Full MicronBot with pi_0 and GR00T |
 | --- | --- | --- | --- |
-| Scope | One AM-ARM200 follower arm | The whole robot: two arms, cameras and base | Fully autonomous operation: the base navigates itself with SLAM, and the policy does the manipulation |
-| Connection | The Mac connects by USB straight to the servo adapter and the camera | The Pi 5 connects to three servo adapters (left arm, right arm, mobile base) and five cameras, and the Mac controls it over SSH and the local network | Same as Trial 2, plus a 2D lidar on the base and a navigation stack. Policy inference runs on the Mac or a GPU machine over the network |
-| Reference | [am-arm200.md](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md): one arm, one PC | [alohamini.md](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/alohamini.md): Pi host, PC client | alohamini.md for the robot, plus ROS 2 Nav2 and slam_toolbox (proposed, not in the repo) |
-| State | In progress: arm, camera and URDF verified, Quest test pending | Not started: the Pi is not reachable over SSH yet | Optional: only if free roaming is needed, after Trials 1 and 2 work |
+| Scope | One AM-ARM200 follower arm and one camera | Two arms, cameras, lift and mobile base | Same full-robot setup and tasks as Trial 2 |
+| Training | Train ACT on single-arm demonstrations | Train a separate ACT baseline on full-robot demonstrations | Fine-tune pretrained pi_0 and GR00T on the Trial 2 dataset |
+| Connection | Mac connects directly to the servo adapter and camera over USB | Raspberry Pi 5 hosts the robot, and the Mac connects over the local network | Same hardware and network as Trial 2 |
+| Reference | [AM-ARM200 setup](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md) | [AlohaMini setup](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/alohamini.md) | Same AlohaMini setup as Trial 2 |
+| State | Arm, camera and URDF verified. Quest test and ACT training pending. | Planned. Pi SSH access is the first blocker. | Planned after the full-robot ACT baseline. |
 
-## Trial 1: MicronArm, single arm with the Mac connected directly
+## Trial 1 · Single-arm MicronArm with ACT
 
 Trial 1 follows `am-arm200.md`: one follower arm and one camera on the Mac, driven by Quest 3 controllers.
 
-**Goal:** to be determined.
+**Goal.** Train and evaluate ACT on a single-arm box-transfer task.
 
 ### Status
 
@@ -415,14 +416,11 @@ The next milestone is a working controller-to-arm loop; recording, training and 
 5. **Wrap as a LeRobot teleoperator** so the existing record script can use it, and add the wrist camera and a second camera if useful.
 6. **Record about 50 demonstrations** of one box-transfer task. See `docs/alohamini/am-arm200.md`, section 5, for the record flow.
 7. **Train ACT on a cloud GPU.** Training needs CUDA, and Apple silicon is not enough. Copy the checkpoint back to the Mac.
-8. **Evaluate** about 20 trials per policy version on the robot. Change one thing at a time (data, chunk size, cameras) and repeat.
-9. **Move onto the Raspberry Pi 5** host with the Mac as the client, then add the second arm and the mobile base.
+8. **Evaluate** about 20 trials per ACT checkpoint on the robot. Change one thing at a time (data, chunk size, cameras) and repeat.
 
-Concepts used in the project: imitation learning from teleoperated demonstrations, ACT (action chunking with a CVAE), and later Diffusion Policy and VLA models such as SmolVLA and pi0.
+## Trial 2 · Full MicronBot with ACT
 
-## Trial 2: MicronBot, whole robot with a Pi 5 host and the Mac as client
-
-Trial 2 runs the whole robot. The Raspberry Pi 5 on the robot connects to three servo adapters (left arm, right arm, mobile base) and five cameras (one on each arm, one on the lifter chest, two on the head), and the Mac controls it as the PC client over SSH and the local network. Quest 3 controllers still act as the fake leader arm. It follows `alohamini.md`. It has not started: the Pi has no SSH access yet.
+Trial 2 trains and evaluates a new ACT baseline on the whole robot. The Raspberry Pi 5 on the robot connects to three servo adapters (left arm, right arm, mobile base) and five cameras (one on each arm, one on the lifter chest, two on the head), and the Mac controls it as the PC client over SSH and the local network. Quest 3 controllers still act as the fake leader arm. It follows `alohamini.md`. It has not started: the Pi has no SSH access yet.
 
 **Goal:** use MicronBot to unpack a cardboard box and clear it away, in two tasks:
 
@@ -494,7 +492,7 @@ The Quest stream, the retargeting math, the IK and the URDF tooling carry over u
 - The Quest page and server, which stream controller pose, trigger and grip to the Mac
 - The clutch retargeting math and the `RobotKinematics` IK with `placo`
 - The URDF, `build_urdf.py`, `patch_limits.py` and the `gripper_tip` frame
-- Recording, training and evaluation, which run on the Mac
+- The LeRobot workflow for recording and evaluation on the Mac and training on a cloud GPU
 
 **Changes**
 
@@ -509,20 +507,17 @@ To keep the switch cheap, the control loop is written against a small `ArmInterf
 
 ### Moving the base in Trial 2
 
-Trial 2 has no SLAM or lidar, so the base moves in one of three ways. Use them in this order:
+Start with teleoperation and evaluate the other two base control options in order.
 
 ```mermaid
 flowchart LR
     A["1 Teleoperate<br/>keyboard or Quest<br/>policy: arms, lift"] --> B["2 Policy-driven<br/>short fixed moves<br/>clear area only"]
     B --> C["3 Marker nav<br/>AprilTag per station<br/>no map needed"]
-    C -.-> D["Full autonomy (Trial 3, optional)<br/>SLAM and Nav2<br/>obstacle avoidance"]
 ```
 
 1. **Teleoperate the base.** Drive with the keyboard (supported by the repo) or the Quest joystick. The policy handles the arms and lift. Start here.
-2. **Policy-driven base.** The action space includes base velocity (x.vel, y.vel, theta.vel), so demos that include driving let ACT or pi0 reproduce short, repeatable moves, such as a fixed path between two stations. There is no obstacle awareness, so use it only in a clear, controlled area.
+2. **Policy-driven base.** The action space includes base velocity (x.vel, y.vel, theta.vel), so demos that include driving let ACT reproduce short, repeatable moves, such as a fixed path between two stations. There is no obstacle awareness, so use it only in a clear, controlled area.
 3. **Marker-based navigation.** Put an AprilTag at each station. The robot sees the tag with its normal camera and drives toward it. This needs no map and also gives the repeatable docking pose the policy needs.
-
-What Trial 2 does not have is obstacle avoidance or long-distance localization. That is Trial 3.
 
 ### Planned steps
 
@@ -572,35 +567,33 @@ The first blocker is getting SSH access to the Pi. None of these steps has been 
    ```
 
 7. **Rerun the alignment check** on the new robot object, then port the Quest control loop to it through `ArmInterface`.
-8. **Record, train and evaluate** with the Quest teleoperator, as in the Trial 1 roadmap.
+8. **Record full-robot demonstrations** with the Quest teleoperator in LeRobot format. Keep camera views, joint states and action definitions consistent, and label each task in language for Trial 3.
+9. **Train ACT on the full-robot dataset** on a cloud GPU. Evaluate the checkpoint on about 20 runs and record the setup and success criteria for Trial 3.
 
-## Policy plan: ACT baseline, then pi0 and GR00T
+## Trial 3 · Full MicronBot with pi_0 and GR00T
 
-The plan is to train ACT first as a baseline, then post-train pi0 and GR00T on the same demonstrations and compare all three. We do no pretraining: pi0 and GR00T arrive pretrained, and we only fine-tune them on our own robot data.
+After Trial 2 establishes the full-robot ACT baseline, fine-tune pretrained pi_0 and GR00T on the same full-robot demonstrations. Use the same hardware, tasks and evaluation protocol to compare both models with ACT.
 
 ```mermaid
 flowchart LR
-    R["Record demos<br/>one shared dataset<br/>LeRobot format + label"] --> A["Train ACT<br/>baseline, cloud GPU"]
-    R --> P["Fine-tune pi0<br/>pretrained, on our demos"]
-    R --> G["Fine-tune GR00T<br/>pretrained, on our demos"]
-    A --> E["Evaluate<br/>same trials, about 20 each"]
+    R["Trial 2 dataset<br/>full-robot demonstrations"] --> P["Fine-tune pi_0"]
+    R --> G["Fine-tune GR00T"]
+    A["Trial 2 ACT baseline"] --> E["Compare on the same tasks<br/>about 20 runs per policy"]
     P --> E
     G --> E
-    E -- "log failures, decide what to record next" --> R
 ```
 
 | Model | Role | What it is | Fine-tune hardware |
 | --- | --- | --- | --- |
 | ACT | Baseline, trained from scratch | Small policy in LeRobot, action chunking with a CVAE | Cloud GPU (a Mac cannot train it) |
-| pi0 | Stage 2 pretrained model | 3B-parameter flow-matching vision-language-action model from Physical Intelligence, via [openpi](https://github.com/Physical-Intelligence/openpi) or LeRobot's [pi0](https://huggingface.co/docs/lerobot/pi0) | openpi README: LoRA needs more than 22.5 GB (RTX 4090 class), full fine-tuning more than 70 GB (A100 or H100) |
-| GR00T N1.7 | Stage 2 pretrained model | 3B-parameter open vision-language-action model from NVIDIA, with a Cosmos-Reason2-2B backbone and a diffusion transformer action head ([Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T)) | 1 or more GPUs with 40 GB+ VRAM; inference needs 16 GB+ |
+| pi_0 | Trial 3 pretrained model | 3B-parameter flow-matching vision-language-action model from Physical Intelligence, via [openpi](https://github.com/Physical-Intelligence/openpi) or LeRobot's [pi0](https://huggingface.co/docs/lerobot/pi0) | openpi README: LoRA needs more than 22.5 GB (RTX 4090 class), full fine-tuning more than 70 GB (A100 or H100) |
+| GR00T N1.7 | Trial 3 pretrained model | 3B-parameter open vision-language-action model from NVIDIA, with a Cosmos-Reason2-2B backbone and a diffusion transformer action head ([Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T)) | 1 or more GPUs with 40 GB+ VRAM; inference needs 16 GB+ |
 
 ### Steps
 
-1. **Record one dataset for all three models.** Use LeRobot format with a fixed camera setup, consistent joint-state and action definitions, and a language label for the task. ACT ignores the label, but pi0 and GR00T use it.
-2. **Train the ACT baseline** and measure success over about 20 trials.
-3. **Fine-tune pi0.** Start with LoRA, which fits a single 24 GB-class GPU, and use the LeRobot or openpi training path with our dataset.
-4. **Fine-tune GR00T.** Its data is a variant of the LeRobot v2 layout with an extra `meta/modality.json`, and `convert_v3_to_v2.py` converts LeRobot v3 data. Register the robot with the `NEW_EMBODIMENT` tag and a modality config, using `examples/SO100/so100_config.py` as the closest example. The base model needs gated Hugging Face access to `nvidia/Cosmos-Reason2-2B`. The repo's single-GPU example:
+1. **Reuse the full-robot dataset and ACT baseline from Trial 2.** Keep the camera views, joint states, action definitions and task labels consistent across both fine-tuning runs.
+2. **Fine-tune pi_0.** Start with LoRA, which fits a single 24 GB-class GPU, and use the LeRobot or openpi training path with our dataset.
+3. **Fine-tune GR00T.** Its data is a variant of the LeRobot v2 layout with an extra `meta/modality.json`, and `convert_v3_to_v2.py` converts LeRobot v3 data. Register the robot with the `NEW_EMBODIMENT` tag and a modality config, using `examples/SO100/so100_config.py` as the closest example. The base model needs gated Hugging Face access to `nvidia/Cosmos-Reason2-2B`. The repo's single-GPU example:
 
    ```bash
    CUDA_VISIBLE_DEVICES=0 uv run python \
@@ -612,62 +605,15 @@ flowchart LR
        --num-gpus 1 --output-dir <output_dir> \
        --max-steps 2000 --global-batch-size 32
    ```
-5. **Evaluate all three on the same trials**, changing one thing at a time (data, chunk size, cameras), and log the failures to decide what to record next.
+4. **Compare pi_0 and GR00T with the Trial 2 ACT baseline.** Run about 20 evaluations per policy using the same tasks, starting conditions and success criteria. Log failures for the next round of data collection.
 
 ### Open questions
 
-- Whether pi0 and GR00T work well on the AM-ARM200 action and camera format. pi0's authors warn that it may not work on every platform, so this needs a test.
+- How pi_0 and GR00T handle the full robot’s action space and camera inputs.
 - Where inference runs: a cloud GPU server, or a local GPU machine with the Mac as the client.
-- Which cloud GPU to rent for fine-tuning, given the 22.5 GB (pi0 LoRA) and 40 GB (GR00T) minimums above.
-- Whether to do this in Trial 1 or save it for Trial 2, where the knife and box task needs more generalisation.
+- Which cloud GPU to rent for fine-tuning, given the 22.5 GB (pi_0 LoRA) and 40 GB (GR00T) minimums above.
 
 Sources: [openpi README](https://github.com/Physical-Intelligence/openpi), [LeRobot pi0 docs](https://huggingface.co/docs/lerobot/pi0), [Isaac-GR00T README](https://github.com/NVIDIA/Isaac-GR00T).
-
-## Trial 3 (optional): Autonomous mobile base with the post-trained policy
-
-Trial 3 is fully autonomous operation, with no one driving. It puts the pieces together for deployment: the base navigates by itself between stations using SLAM, on top of the marker docking from Trial 2, and the post-trained policy (ACT, then pi0 or GR00T) does the manipulation at each station. This trial is optional. It starts only after Trials 1 and 2 work and a policy runs on the full robot, and only if the project needs the base to roam on its own.
-
-### Why a separate navigation layer
-
-The policy only imitates demonstrations. It does not map the room, know where it is, or avoid obstacles. The AlohaMini repo has no SLAM, lidar or Nav2 code for the real robot (its only planner is a 2D occupancy-grid router in the simulation folder), so Trial 3 adds a navigation stack. The action space does include base velocity (x.vel, y.vel, theta.vel) and lift height, so the policy could drive the base, but for long trips in a warehouse the navigation stack should do it.
-
-### Proposed architecture
-
-- **Navigation layer:** a 2D lidar on the base, SLAM and localization, and a planner that sends base velocity commands. ROS 2 with slam_toolbox and Nav2 is the common choice for low-cost robots like this one. Not yet chosen or tested here.
-- **Policy layer:** the post-trained policy controls the arms and lift. Its base channels are masked out (held at zero) so only the navigation layer moves the wheels.
-- **Orchestrator:** a small state machine that runs the loop: navigate to a station, align, run the policy until the task step finishes, stow the arms, navigate to the next station.
-- **Where it runs:** the Pi 5 is the robot host. The policy is too large for the Pi, so inference runs on the Mac or a GPU machine over the network and sends actions to the host (ports 5555 to 5557, as in Trial 2).
-
-```mermaid
-flowchart LR
-    N["1 Navigate<br/>SLAM and Nav2"] --> D["2 Dock<br/>repeatable pose"] --> M["3 Manipulate<br/>base stopped"] --> S["4 Stow and go<br/>arms stowed"]
-    S -- "next station" --> N
-    NL["Navigation layer<br/>2D lidar, SLAM, Nav2"] -- "base velocity" --> H["Pi 5 host<br/>ports 5555 to 5557"]
-    PL["Policy layer<br/>ACT, pi0 or GR00T"] -- "arms and lift only" --> H
-```
-
-Only the navigation layer moves the wheels; the policy's base channels are held at zero.
-
-### Goal
-
-The full box task with no one driving: the robot drives to the box station, opens the cardboard box with a knife, then carries the empty box to the other area.
-
-### Planned steps
-
-1. Choose and mount a 2D lidar, and get wheel odometry from the three base servos.
-2. Build a map of the test area with SLAM and save it.
-3. Get Nav2 driving the base to named stations with the arms stowed.
-4. Add station alignment (for example AprilTags or a lidar docking pose), since the policy needs a repeatable start position.
-5. Record demos starting from the aligned station pose and retrain or fine-tune the policy for it.
-6. Write the orchestrator and test the loop one station at a time, then end to end.
-7. Add safety: emergency stop, speed limits, stop when a person is near, and a hard rule that the knife task only runs when the area is clear.
-
-### Open questions
-
-- Wheel-odometry quality from the three omni-wheel servos, and whether lidar-only localization is enough.
-- How repeatable the station alignment must be for the policy to succeed.
-- Latency of remote policy inference while the base is moving.
-- Whether to keep the base fully out of the policy, or later let it handle small final approach moves.
 
 ## Gotchas
 

@@ -8,7 +8,7 @@ Hardware notes for MicronBot: bill of materials, wiring, CAD and print files, ph
 | --- | --- |
 | Base | AlohaMini2 mobile base, 3D printed, with three base wheel servos and a motorized lift |
 | Arms | Two AM-ARM200 arms (standard, not Pro) |
-| Compute | Raspberry Pi 5 on the robot (Trial 2), with a 12V to 5V converter |
+| Compute | Raspberry Pi 5 on the robot (Trials 2 and 3), with a 12V to 5V converter |
 | Servo adapters | Three: left arm, right arm, mobile base (the stock software expects two, with the base and lift on the left arm's bus) |
 | Cameras | Five: one on each arm, one on the lifter chest, two on the head |
 | Teleoperation | Meta Quest 3 controllers as a fake leader arm |
