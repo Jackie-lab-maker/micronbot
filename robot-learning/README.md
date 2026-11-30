@@ -453,11 +453,61 @@ StairVLA provides a complete Quest teleoperation and LeRobot v3 recording workfl
 3. Add and test episode start, save and discard controls. If using StairVLA's recorder as a reference, adapt its PiperX homing and camera assumptions to the AM-ARM200. Verify saved episodes can be opened and replayed or inspected, and confirm camera frames and actions match the performed movement.
 4. Record a short pilot episode, check timing and data fields, then record about 50 demonstrations of one box-transfer task. Save the exact configuration and task description with the dataset.
 
-### Roadmap
+### Step 9: Check the demonstration dataset
 
-1. Complete Step 8, including teleoperation and demonstration recording.
-2. Train ACT on a cloud GPU and copy the checkpoint to the Mac.
-3. Evaluate about 20 runs per ACT checkpoint on the robot. Change one thing at a time (data, chunk size, cameras) and repeat.
+After completing Step 8, review the recorded episodes before training.
+
+1. Inspect several episodes, including the first and last. Confirm the camera shows the workspace and the recorded joint positions, gripper and actions match the movement.
+2. Check frame rate, timestamps, episode lengths and task label. Remove or re-record interrupted or failed demonstrations. Keep about 50 successful demonstrations as planned in Step 8.
+3. Record the dataset ID, local path, camera configuration, joint order, units and LeRobot version. Hold out whole episodes for validation if the installed training version supports it.
+4. Open the dataset with the installed LeRobot viewer. The upstream guide uses the following command. Check `lerobot-dataset-viz --help` for local dataset options.
+
+```bash
+lerobot-dataset-viz --repo-id <HF_USER>/<DATASET_NAME> \
+  --episode-index 0 --display-compressed-images
+```
+
+### Step 10: Train ACT
+
+1. Set up a CUDA-capable GPU machine with the same `lerobot_alohamini` fork and dependencies. Record the Git revision and package versions. Transfer the complete dataset or make it accessible through its Hugging Face dataset ID.
+2. Verify the dataset opens and the image fields, joint order and action dimensions match the recorded configuration. Check `lerobot-train --help` for the local dataset path option supported by the installed version.
+3. Replace the example IDs with your own and start ACT training using the command from the AM-ARM200 guide.
+
+```bash
+lerobot-train \
+  --dataset.repo_id=<HF_USER>/<DATASET_NAME> \
+  --policy.type=act \
+  --output_dir=outputs/train/act_micronarm \
+  --job_name=act_micronarm \
+  --policy.device=cuda \
+  --wandb.enable=false \
+  --policy.repo_id=<HF_USER>/<POLICY_NAME> \
+  --dataset.video_backend=pyav
+```
+
+4. Monitor the training log and validation loss if configured. Record the dataset version, settings and checkpoint step. Copy the complete `pretrained_model` checkpoint directory to the Mac, along with its training configuration.
+
+### Step 11: Evaluate ACT on the arm
+
+1. Connect the calibrated follower and the same camera setup used for recording. Confirm the current serial port, starting pose and workspace. Define success as a completed box transfer.
+2. Check `lerobot-rollout --help`, then replace the port, checkpoint path and task description in the AM-ARM200 guide's command. Confirm that the installed version supports the Mac's available inference device.
+
+```bash
+lerobot-rollout \
+  --strategy.type=base \
+  --robot.type=so101_follower \
+  --robot.port=<MAC_SERIAL_PORT> \
+  --robot.id=my_follower \
+  --robot.arm_profile=am-follower-6dof \
+  --policy.path=<PATH_TO_CHECKPOINT>/pretrained_model \
+  --task="<SAME_TASK_DESCRIPTION>"
+```
+
+3. Clear the workspace and keep the power cutoff accessible. Watch the first rollout and stop it if the motion or camera input is incorrect.
+4. Run about 20 attempts, resetting the scene each time. Record the checkpoint, starting conditions, success or failure and failure mode. Calculate success rate as successful attempts divided by attempts.
+5. Review failures, collect more demonstrations for difficult cases, retrain and repeat the same evaluation. Record the dataset, checkpoint and results to complete Trial 1.
+
+Steps 9–11 are planned. Training and rollout commands follow the [AM-ARM200 guide](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md).
 
 ## Trial 2 · Full MicronBot with ACT
 
