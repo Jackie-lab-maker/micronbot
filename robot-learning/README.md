@@ -22,21 +22,19 @@ Trial 1 follows `am-arm200.md`: one follower arm and one camera on the Mac, driv
 
 The arm, camera, calibration and URDF are set up and verified on the Mac. The existing Quest stream is a prototype. Step 8 documents the planned StairVLA transport and the AM-ARM200 adapter. Trial 2, the whole robot on a Raspberry Pi 5, is described after this trial.
 
-| # | Item | State | Note |
+| Step | Item | State | Note |
 | --- | --- | --- | --- |
-| 1 | LeRobot (`lerobot_alohamini`) installed on the Mac | Done | |
-| 2 | Servo adapter port found | Done | |
-| 3 | Follower arm calibrated | Done | Lift and elbow ranges look narrow, see Gotchas |
-| 4 | USB camera working at 640x480, 30 fps | Done | |
-| 5 | Read joints and camera, send a small motion command | Done | |
-| 6 | URDF cleaned, limits from calibration, tip frame added | Done | |
-| 7 | URDF vs real arm alignment: zero pose, six joint directions, tip | Done | |
-| 8 | Quest 3 controller pose streaming to the Mac | Planned | Verify the StairVLA WebXR page and server on the Quest and Mac |
-| 9 | Retarget controller pose to the arm with IK (clutch, limits, smoothing) | Not started | |
-| 10 | Integrate demonstration recording into Step 8 | Not started | Adapt the recorder or implement a LeRobot teleoperator |
-| 11 | Record about 50 demos of a box-transfer task | Not started | |
-| 12 | Train ACT on a cloud GPU | Not started | |
-| 13 | Evaluate on the robot and iterate | Not started | |
+| 1 | Install LeRobot on the Mac | Done | `lerobot_alohamini` installed |
+| 2 | Find the servo adapter port | Done | Recheck if the port changes |
+| 3 | Calibrate the follower arm | Done | Lift and elbow ranges look narrow, see Gotchas |
+| 4 | Set up the USB camera | Done | 640×480 at 30 fps |
+| 5 | Test joint readings, camera and small motion | Done | |
+| 6 | Prepare the URDF for IK | Done | Calibration limits, axis corrections and tip frame added |
+| 7 | Check URDF alignment against the arm | Done | Zero pose, six joint directions and tip |
+| 8 | Quest teleoperation and demonstration recording | Not started | StairVLA server passed a local simulated-input check. Quest-to-Mac streaming, the AM-ARM200 adapter, physical control and recording remain to be implemented or verified. An earlier Quest server is a prototype. |
+| 9 | Check the demonstration dataset | Not started | Follows recording in Step 8 |
+| 10 | Train ACT | Not started | Planned on a CUDA GPU |
+| 11 | Evaluate ACT on the arm | Not started | About 20 attempts per checkpoint, then iterate |
 
 ### Architecture
 
