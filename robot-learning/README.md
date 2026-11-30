@@ -16,6 +16,12 @@ MicronBot adapts the AlohaMini dual-arm mobile robot for assembly and test wareh
 
 Trial 1 follows `am-arm200.md`: one follower arm and one camera on the Mac, driven by Quest 3 controllers.
 
+
+![AM-ARM200 robot arm demonstration](https://raw.githubusercontent.com/liyiteng/AM-ARM/5b03af1ef6c80595bd988e0137cf8e7c35811eb6/am-arm200/media/demo-am200.gif)
+
+*Reference demonstration of the AM-ARM200 from [Li Yiteng and Wu Zhiyong's AM-ARM project](https://github.com/liyiteng/AM-ARM).*
+
+
 **Goal.** Train and evaluate ACT to pick up a red object and place it in a box with the single arm.
 
 ### Status
@@ -415,6 +421,12 @@ PY
 
 #### 8.4 Adapt the PiperX control loop to the AM-ARM200
 
+
+![StairVLA controller alignment diagram](https://raw.githubusercontent.com/Dicomsky/StairVLA/c128495cf8c9882734d2d8e21ed7db3435d96920/examples/PiperX/teleoperation/docs/calibration.svg)
+
+*Reference diagram from [StairVLA's PiperX teleoperation guide](https://github.com/Dicomsky/StairVLA/tree/c128495cf8c9882734d2d8e21ed7db3435d96920/examples/PiperX/teleoperation). It shows PiperX axes and controller alignment. Verify the AM-ARM200 frame separately as described below.*
+
+
 | Component | StairVLA PiperX | MicronBot adaptation |
 | --- | --- | --- |
 | Headset transport | WebXR page and `VRServer.latest()` | Reuse both. Read right-hand pose, grip and trigger, plus left X for alignment. |
@@ -515,6 +527,10 @@ Trial 2 trains and evaluates a new ACT baseline on the whole robot. The Raspberr
 
 1. Open the cardboard box with a knife.
 2. Transfer the empty box to another empty area.
+
+![Follower arms mounted on an AlohaMini2](https://raw.githubusercontent.com/liyiteng/AlohaMini/59f024b6005b8516005150b98a3f6daa5d04d851/AlohaMini2/docs/media/assembly/follower-arms-mounted.jpg)
+
+*Reference assembly photo from [Li Yiteng and Wu Zhiyong's AlohaMini project](https://github.com/liyiteng/AlohaMini). MicronBot's exact build and camera layout are still being documented.*
 
 ### Architecture
 
