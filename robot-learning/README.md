@@ -20,7 +20,7 @@ Trial 1 follows `am-arm200.md`: one follower arm and one camera on the Mac, driv
 
 ### Status
 
-The arm, camera, calibration and URDF are set up and verified on the Mac. Quest streaming is partly done, and everything from IK retargeting onward has not started. Trial 2, the whole robot on a Raspberry Pi 5, is described after this trial.
+The arm, camera, calibration and URDF are set up and verified on the Mac. The existing Quest stream is a prototype. Step 8 documents the planned StairVLA transport and the AM-ARM200 adapter. Trial 2, the whole robot on a Raspberry Pi 5, is described after this trial.
 
 | # | Item | State | Note |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ The arm, camera, calibration and URDF are set up and verified on the Mac. Quest 
 | 5 | Read joints and camera, send a small motion command | Done | |
 | 6 | URDF cleaned, limits from calibration, tip frame added | Done | |
 | 7 | URDF vs real arm alignment: zero pose, six joint directions, tip | Done | |
-| 8 | Quest 3 controller pose streaming to the Mac | Partly done | Server written; end-to-end test not confirmed yet |
+| 8 | Quest 3 controller pose streaming to the Mac | Planned | Verify the StairVLA WebXR page and server on the Quest and Mac |
 | 9 | Retarget controller pose to the arm with IK (clutch, limits, smoothing) | Not started | |
 | 10 | Wrap as a LeRobot teleoperator for recording | Not started | |
 | 11 | Record about 50 demos of a box-transfer task | Not started | |
@@ -343,80 +343,114 @@ python align_check.py
 
 Not checked: the gripper jaw joint (driven directly by the trigger, not by IK) and workspace accuracy beyond the tested motions.
 
-### Step 8: Quest 3 controller streaming
+### Step 8: Quest 3 teleoperation on the AM-ARM200
 
-The server is written and starts, but an end-to-end run, with the Terminal printing controller values from the headset, has not been confirmed yet.
+The Quest 3 sends controller poses and buttons to the Mac over Wi-Fi. The Mac converts that input into joint targets and sends them over USB-C to the Waveshare servo adapter. The adapter drives the AM-ARM200 over its Feetech servo bus and needs its separate 12 V supply.
 
-The goal is to get controller pose, trigger and grip from the Quest to the Mac. The headset must be on, because it tracks the controllers with its cameras, but the VR view can be blank. The approach is a WebXR page served from the Mac and opened in the Quest browser. It reads each controller's grip pose and gamepad buttons every XR frame and sends JSON over a secure WebSocket. WebXR requires HTTPS, so the server uses a self-signed certificate.
+The plan uses StairVLA's WebXR page and `vr_server.py` together. The Mac-only stream check below can be run before the AM-ARM200 control loop is written. The arm adapter, dry run and hardware acceptance checks are planned.
 
 ```mermaid
 flowchart LR
-    Q["Quest 3 controllers<br/>pose, trigger, grip"] --> P["WebXR page<br/>reads pose and buttons"]
-    P -- "JSON over WSS :8443" --> S["server.py on the Mac"]
-    S -.-> C["Clutch + retarget<br/>controller delta scaled to arm tip"]
-    C -.-> I["IK<br/>placo, gripper_tip, joint limits"]
-    I -.-> M["Servo commands<br/>smoothed, trigger to gripper"]
-    M -.-> A["AM-ARM200 follower arm"]
+    Q["Quest 3 browser<br/>StairVLA WebXR page"] -- "Wi-Fi · WSS :8443" --> M["Mac<br/>StairVLA VRServer"]
+    M --> R["Relative pose mapping<br/>right-grip clutch"]
+    R --> I["LeRobot / placo IK<br/>AM-ARM200 gripper_tip"]
+    I -- "USB-C serial" --> S["Waveshare adapter<br/>separate 12 V power"]
+    S --> A["AM-ARM200"]
 ```
 
-Solid arrows are partly done (server written, end-to-end test pending). Dotted arrows are not started: retarget, IK and the servo loop.
+#### 8.1 Prepare the Mac and check the arm
 
-Find the Mac's IP address:
+1. Activate the Trial 1 `lerobot_alohamini` environment and run from its checkout root. Confirm that `lerobot` and `placo` import.
+2. Connect the Mac to the Waveshare adapter with a data-capable USB-C cable and connect the adapter's 12 V supply. Run `lerobot-find-port` and note the current `/dev/tty.usbmodem…` path. Use the standard arm profile `am-follower-6dof` and the saved `my_follower` calibration.
+3. Set the current port in `test_follower.py`. Run it to confirm joint feedback and the camera frame, then exit it so it releases the serial port. The camera is for the Trial 1 observations and is optional for the Quest stream test.
+4. Check that the IK model matches the physical arm using Steps 6 and 7. If the calibration changed, run `python patch_limits.py` followed by `python build_urdf.py`. Use the generated `assets/am_arm200/am-arm200-ik.urdf` and the `gripper_tip` frame.
+
+#### 8.2 Set up the StairVLA Quest front end
+
+Keep StairVLA next to the LeRobot checkout. The revision below is the one reviewed for this setup. Install only the transport dependency into the existing environment. The mapping port also uses SciPy.
 
 ```bash
-ipconfig getifaddr en0
+conda activate lerobot_alohamini
+python -m pip install 'websockets>=13' scipy
+command -v openssl
+git clone --filter=blob:none https://github.com/Dicomsky/StairVLA.git ~/StairVLA
+git -C ~/StairVLA checkout --detach c128495cf8c9882734d2d8e21ed7db3435d96920
 ```
 
-Create the certificate and start the server, replacing `<MAC_IP>` with that address:
+Use the complete upstream `web/` directory, including its bundled assets. `VRServer` finds it relative to `vr_server.py`, serves it over HTTPS and generates a self-signed certificate with OpenSSL on first start. Stop MicronBot's existing `quest_teleop/server.py` before using port 8443. The two implementations use different WebSocket message formats, so pair each page with its own server. [StairVLA teleoperation source](https://github.com/Dicomsky/StairVLA/tree/c128495cf8c9882734d2d8e21ed7db3435d96920/examples/PiperX/teleoperation)
+
+#### 8.3 Verify Quest → Mac with the arm disconnected
+
+Put the Mac and Quest on the same LAN. On the Mac, run this stream-only check. It reports packet rate, age of the latest packet, and the right controller's pose and buttons.
 
 ```bash
-cd quest_teleop
-openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365 \
-  -subj "/CN=<MAC_IP>" -addext "subjectAltName=IP:<MAC_IP>"
-python server.py
+cd ~/StairVLA
+python - <<'PY'
+import time
+
+from examples.PiperX.teleoperation.vr_server import VRServer
+
+vr = VRServer(port=8443)
+vr.start()
+print(vr.url, flush=True)
+previous_count = vr.packet_count
+previous_time = time.monotonic()
+try:
+    while True:
+        time.sleep(0.5)
+        now = time.monotonic()
+        count = vr.packet_count
+        left, right, age = vr.latest()
+        rate = (count - previous_count) / (now - previous_time)
+        print(f"{rate:.1f} Hz | packet age {age:.2f} s | L={left} | R={right}", flush=True)
+        previous_count, previous_time = count, now
+except KeyboardInterrupt:
+    pass
+finally:
+    vr.stop()
+PY
 ```
 
-The server then listens on `https://0.0.0.0:8443`. On the Quest:
+1. Open the printed HTTPS URL in Meta Quest Browser. If it shows a loopback or wrong interface address, use the Mac's actual LAN address with port 8443. For Wi-Fi on `en0`, check with `ipconfig getifaddr en0`.
+2. Accept the local server's certificate prompt and press **Start Controller Tracking** for passthrough or **Enter VR** if the page offers VR mode. If the page cannot load, check the port, macOS incoming-connection settings, and whether the network isolates clients. If the page loads but WebXR cannot start, resolve the browser's certificate trust for that host before proceeding.
+3. Move and rotate the right controller, squeeze and release the grip, and pull the trigger. Confirm the pose and button values change. Press **left X** and confirm that the left controller reports it. Exit tracking or close the page and confirm the stream stops or becomes stale. Stop the test server before starting another listener on that port.
 
-1. Put the headset on and open the Meta Quest Browser.
-2. Go to `https://<MAC_IP>:8443`.
-3. Click through the certificate warning (Advanced, then proceed).
-4. When the page says "Socket connected", tap **Enter VR**.
-5. Move the controllers, squeeze the grips and press the triggers.
+#### 8.4 Adapt the PiperX control loop to the AM-ARM200
 
-Expected on the Mac: `Quest connected`, then a line about every half second with the update rate and both controllers' position, trigger and grip.
+| Component | StairVLA PiperX | MicronBot adaptation |
+| --- | --- | --- |
+| Headset transport | WebXR page and `VRServer.latest()` | Reuse both. Read right-hand pose, grip and trigger, plus left X for alignment. |
+| Robot interface | AgileX PiperX with `piper_sdk` over Linux SocketCAN `can0` | Use LeRobot `SOFollower` over the Mac's USB-serial port. Read `get_observation()` and send named `.pos` targets with `send_action()`. |
+| Kinematics | PiperX URDF, local PiperX IK and link-6 frame | Use LeRobot `RobotKinematics` with the generated AM-ARM200 URDF and `gripper_tip`. The joint order is `shoulder_pan`, `shoulder_lift`, `elbow_flex`, `wrist_flex`, `wrist_yaw`, `wrist_roll`. |
+| Units and camera setup | PiperX pose targets use millimeters and degrees, and the gripper uses millimeters. The recorder defaults to two camera inputs. | Use meters in the IK pose transform, degrees for the six LeRobot arm joints, and the follower's calibrated gripper command units for `gripper.pos`. Use the existing Trial 1 USB camera when recording. |
+| Calibration and motion limits | PiperX base directions, workspace, speed and home pose | Verify the AM-ARM200 base directions in the Step 7 plot. Use its measured pose at startup, calibrated joint limits, a small verified workspace and low motion scaling. Add a home move only after its own start pose and path are verified. |
 
-The message sent for each frame:
+Implement the Mac loop as an AM-ARM200 adapter around the StairVLA stream. Use the relative-pose, scaling and smoothing behavior in `vr_mapping.py` as the reference. The upstream `record.py` and `vr_teleop.py` import the PiperX robot and IK modules, so the arm-side adapter has a separate entry point.
 
-```json
-{"t": 12345.6, "hands": {"right": {"pos": [0.12, 1.05, -0.30], "quat": [0, 0, 0, 1], "trigger": 0.0, "grip": 0.0, "a": 0, "b": 0}}}
-```
+1. **Start with measured feedback.** Read the six joint angles and gripper position from `SOFollower` and compute the current tip pose with FK. Keep the initial target at the measured pose. Start with the wrist orientation fixed and the gripper held at its measured value.
+2. **Align the frames.** With the clutch released, use left X to capture the controller heading, as in StairVLA. Verify how controller forward, sideways and up map into the AM-ARM200 base frame. Repeat alignment after headset recentering.
+3. **Clutch to move.** On a fresh right-grip press, capture the current measured arm tip pose and the controller pose. While the grip is held, apply scaled controller displacement in the verified arm frame. Bound the target, smooth it and cap Cartesian and joint changes. After translation is verified, add relative orientation and validate one rotation axis at a time.
+4. **Solve and validate before sending.** Seed IK with the latest measured joint angles. Reject solver errors, non-finite outputs, joint-limit violations and excessive FK error against the requested pose. Apply a joint-step cap from the last command and check that the resulting command stays in bounds. Send targets by joint name. Convert any millimeter values retained from the mapper into meters before filling the pose matrix.
+5. **Stop accepting new targets when input is lost.** On grip release, stale or missing tracking, or failed feedback, stop advancing the target and verify the arm's hold behavior. Clear the clutch anchor on tracking loss. Require a release and fresh grip press to resume, even if the Quest reconnects with the grip held. On exit, stop the loop and close the server and robot connections. Keep manual access to the arm's power cutoff.
+6. **Map the gripper separately.** Verify the direction and safe open/close values for this calibrated follower. Then map the right trigger to `gripper.pos` under the same fresh-input and engagement checks as arm motion. The PiperX millimeter endpoints are specific to its gripper.
 
-- macOS may ask to allow incoming connections for Python. Click Allow.
-- The Quest and the Mac must be on the same Wi-Fi network. Some campus or corporate networks isolate devices from each other. A phone hotspot that both devices join is the workaround.
+[StairVLA mapping](https://github.com/Dicomsky/StairVLA/blob/c128495cf8c9882734d2d8e21ed7db3435d96920/examples/PiperX/teleoperation/vr_mapping.py) · [StairVLA control loop](https://github.com/Dicomsky/StairVLA/blob/c128495cf8c9882734d2d8e21ed7db3435d96920/examples/PiperX/teleoperation/vr_teleop.py) · [LeRobot kinematics in the AlohaMini fork](https://github.com/liyiteng/lerobot_alohamini/blob/main/src/lerobot/model/kinematics.py)
 
-**Is the VR view required?** The headset has to be on and tracking, but the VR view itself is not needed. The Quest controllers do not track themselves: the headset's cameras see them, and they talk to the headset, not to a Mac. **Enter VR** only starts the tracking session that lets the browser read the controller poses, and the scene is a blank colour. Only the right controller drives the arm. The page sends both, and the server can ignore the left.
+#### 8.5 Dry-run the adapter and verify physical teleoperation
 
-To avoid wearing the headset, mount it on a stand facing the workspace with the right controller in its camera view. The Quest sleeps when its proximity sensor says it is not worn. A developer-mode override exists for that, but it has not been tested here.
+1. **Dry run with servo writes disabled.** Log controller age, clutch state, requested tip pose, IK result and candidate joint targets. Test single-axis motion, release and regrip, an unreachable target, loss of tracking, reconnect with the grip held, and exit. Confirm that none of the inactive or invalid cases advances the target.
+2. **First powered test.** Clear the workspace, give the arm a verified starting pose with clearance, and keep the power cutoff within reach. Start with small translation on one axis at a time. Confirm the physical direction, that releasing the grip stops target advancement, and that regripping produces no jump.
+3. **Test interruption and recovery.** At low speed in the clear workspace, stop controller tracking or close the browser. Confirm that commanded motion stops and that the reconnect does not resume motion until a fresh clutch press. Verify the behavior on an unachievable target.
+4. **Enable rotation and gripper in stages.** Verify one small wrist rotation at a time, then test the calibrated trigger mapping separately. Finish with a short combined motion and repeat the clutch and tracking-loss checks.
+5. **Log the result.** Record the serial port, joint order, controller-to-base axis mapping, workspace limits, scale, controller and control-loop rates, timeout and gripper settings. Mark Step 8 complete after the physical arm follows the right controller and stops advancing targets on release or tracking loss. Then wrap the adapter as a LeRobot teleoperator for ACT demonstration recording.
 
 ### Roadmap
 
-The next milestone is a working controller-to-arm loop; recording, training and evaluation follow from it.
-
-1. **Finish the Quest stream test.** Record the update rate and the controller coordinate axes.
-2. **Retarget with a clutch.** Use relative motion, so the controller's absolute position in the room does not matter. While the grip is held:
-
-   ```math
-   \mathbf{x}_{\text{target}} = \mathbf{x}_{\text{arm}}^{0} + s\,R\,(\mathbf{x}_{\text{ctrl}} - \mathbf{x}_{\text{ctrl}}^{0})
-   ```
-
-   The superscript 0 marks the pose captured when the grip was pressed, s is a motion scale, and R maps the Quest frame to the arm's base frame. Orientation is handled the same way with relative rotations.
-3. **IK to joints** with `RobotKinematics(... target_frame_name="gripper_tip", joint_names=<six arm joints>)`, with joint limits, workspace bounds, per-step delta limits and smoothing. The trigger drives the gripper.
-4. **Safe first run.** Slow motion, small deltas, a hand on the 12 V plug. Joint-direction sign errors are already ruled out by the alignment check.
-5. **Wrap as a LeRobot teleoperator** so the existing record script can use it, and add the wrist camera and a second camera if useful.
-6. **Record about 50 demonstrations** of one box-transfer task. See `docs/alohamini/am-arm200.md`, section 5, for the record flow.
-7. **Train ACT on a cloud GPU.** Training needs CUDA, and Apple silicon is not enough. Copy the checkpoint back to the Mac.
-8. **Evaluate** about 20 trials per ACT checkpoint on the robot. Change one thing at a time (data, chunk size, cameras) and repeat.
+1. Complete the Step 8 Quest-to-arm checks.
+2. Wrap the adapter as a LeRobot teleoperator and confirm the wrist camera works during recording.
+3. Record about 50 demonstrations of one box-transfer task. See `docs/alohamini/am-arm200.md`, section 5, for the record flow.
+4. Train ACT on a cloud GPU and copy the checkpoint to the Mac.
+5. Evaluate about 20 runs per ACT checkpoint on the robot. Change one thing at a time (data, chunk size, cameras) and repeat.
 
 ## Trial 2 · Full MicronBot with ACT
 
@@ -489,7 +523,7 @@ The Quest stream, the retargeting math, the IK and the URDF tooling carry over u
 
 **Carries over**
 
-- The Quest page and server, which stream controller pose, trigger and grip to the Mac
+- The Step 8 StairVLA WebXR page and server, which stream controller pose, trigger and grip to the Mac
 - The clutch retargeting math and the `RobotKinematics` IK with `placo`
 - The URDF, `build_urdf.py`, `patch_limits.py` and the `gripper_tip` frame
 - The LeRobot workflow for recording and evaluation on the Mac and training on a cloud GPU
