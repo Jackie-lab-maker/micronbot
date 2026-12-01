@@ -17,7 +17,7 @@ For the best strength, use **6 wall loops** on load-bearing parts.
 Print the STL files from:
 
 ```text
-../hardware/mobile_base2/stl/
+../manufacturing/mobile_base2/stl/
 ```
 
 Unless listed otherwise, each STL file is printed once.
