@@ -1,6 +1,6 @@
-# AlohaMini2 Print Guide
+# micronbot Print Guide
 
-AlohaMini2 structural parts can be printed with PLA, PETG, ABS, or similar FDM materials. The parts are designed for a Bambu P2S-class printer.
+micronbot structural parts can be printed with PLA, PETG, ABS, or similar FDM materials. The parts are designed for a Bambu P2S-class printer.
 
 ## Recommended Settings
 
@@ -17,7 +17,7 @@ For the best strength, use **6 wall loops** on load-bearing parts.
 Print the STL files from:
 
 ```text
-AlohaMini2/hardware/mobile_base2/stl/
+../hardware/mobile_base2/stl/
 ```
 
 Unless listed otherwise, each STL file is printed once.
@@ -73,4 +73,4 @@ If the BOM-listed aluminum extrusion for the T-frame or the chassis steel pins a
 
 Use this Bambu Studio Prepare view as the print plate layout reference:
 
-<img src="./media/printing/bambu-studio-plate-layout.jpg" alt="Bambu Studio print plate layout for AlohaMini2 parts" width="900">
+<img src="./media/printing/bambu-studio-plate-layout.jpg" alt="Bambu Studio print plate layout for micronbot parts" width="900">

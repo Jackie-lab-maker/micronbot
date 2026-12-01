@@ -1,8 +1,8 @@
-# AlohaMini2 Assembly Guide
+# micronbot Assembly Guide
 
-AlohaMini2 is the reinforced successor to AlohaMini1. It uses AM-ARM200 arms instead of SO-ARM100/101, upgrades the lift servo from STS-3215 to high-torque STS-3095, and strengthens the chassis for higher base loads. All printed parts are designed to fit a standard Bambu P2S printer.
+micronbot is the reinforced successor to AlohaMini1. It uses AM-ARM200 arms instead of SO-ARM100/101, upgrades the lift servo from STS-3215 to high-torque STS-3095, and strengthens the chassis for higher base loads. All printed parts are designed to fit a standard Bambu P2S printer.
 
-This guide covers the AlohaMini2 Mobile Base 2 assembly. Prepare the follower and leader arms in advance using the [AM-ARM200 Assembly Guide](https://github.com/liyiteng/AM-ARM/tree/main/am-arm200).
+This guide covers the micronbot Mobile Base 2 assembly. Prepare the follower and leader arms in advance using the [AM-ARM200 Assembly Guide](https://github.com/liyiteng/AM-ARM/tree/main/am-arm200).
 
 ## Servo ID Setup
 
@@ -187,7 +187,7 @@ Wire power as follows:
 | Arm power | Battery 1 -> 2-to-1 splitter -> left and right arm DC cables |
 | Compute power | Battery 2 -> buck converter -> Raspberry Pi Type-C power port |
 
-<img src="./media/assembly/power-wiring.jpg" alt="AlohaMini2 power wiring" width="420">
+<img src="./media/assembly/power-wiring.jpg" alt="micronbot power wiring" width="420">
 
 ## 8. Functional Test
 

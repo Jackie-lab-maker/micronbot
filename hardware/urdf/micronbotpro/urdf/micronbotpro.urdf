@@ -3,7 +3,7 @@
      Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
      For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
 <robot
-  name="alohamini2pro_urdf">
+  name="micronbotpro_urdf">
 
  <link name="root">
     <inertial>
@@ -75,7 +75,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/base_link.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/base_link.STL" />
       </geometry>
       <material
         name="">
@@ -89,7 +89,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/base_link.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/base_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -115,7 +115,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/vertical_link.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/vertical_link.STL" />
       </geometry>
       <material
         name="">
@@ -129,7 +129,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/vertical_link.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/vertical_link.STL" />
       </geometry>
     </collision>
   </link>
@@ -173,7 +173,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/chest_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/chest_camera.STL" />
       </geometry>
       <material
         name="">
@@ -187,7 +187,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/chest_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/chest_camera.STL" />
       </geometry>
     </collision>
   </link>
@@ -226,7 +226,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/Link2_dp.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/Link2_dp.STL" />
       </geometry>
       <material
         name="">
@@ -240,7 +240,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/Link2_dp.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/Link2_dp.STL" />
       </geometry>
     </collision>
   </link>
@@ -279,7 +279,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/Link3_dp.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/Link3_dp.STL" />
       </geometry>
       <material
         name="">
@@ -293,7 +293,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/Link3_dp.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/Link3_dp.STL" />
       </geometry>
     </collision>
   </link>
@@ -332,7 +332,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/Link4_dp.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/Link4_dp.STL" />
       </geometry>
       <material
         name="">
@@ -346,7 +346,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/Link4_dp.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/Link4_dp.STL" />
       </geometry>
     </collision>
   </link>
@@ -385,7 +385,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/back_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/back_camera.STL" />
       </geometry>
       <material
         name="">
@@ -399,7 +399,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/back_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/back_camera.STL" />
       </geometry>
     </collision>
   </link>
@@ -438,7 +438,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/front_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/front_camera.STL" />
       </geometry>
       <material
         name="">
@@ -452,7 +452,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/front_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/front_camera.STL" />
       </geometry>
     </collision>
   </link>
@@ -482,14 +482,14 @@
     <visual name="left_base_link_chassis">
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="alohamini2pro_urdf/left_Base.STL" />
+        <mesh filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Base.STL" />
       </geometry>
       <material name="white" />
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="alohamini2pro_urdf/left_Base.STL" />
+        <mesh filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Base.STL" />
       </geometry>
     </collision>
   </link>
@@ -522,7 +522,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Rotation_Pitch.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Rotation_Pitch.STL" />
       </geometry>
       <material
         name="">
@@ -536,7 +536,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Rotation_Pitch.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Rotation_Pitch.STL" />
       </geometry>
     </collision>
   </link>
@@ -580,7 +580,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Upper_Arm.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Upper_Arm.STL" />
       </geometry>
       <material
         name="">
@@ -594,7 +594,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Upper_Arm.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Upper_Arm.STL" />
       </geometry>
     </collision>
   </link>
@@ -638,7 +638,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Lower_Arm.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Lower_Arm.STL" />
       </geometry>
       <material
         name="">
@@ -652,7 +652,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Lower_Arm.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Lower_Arm.STL" />
       </geometry>
     </collision>
   </link>
@@ -696,7 +696,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Wrist_Pitch_Roll.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Wrist_Pitch_Roll.STL" />
       </geometry>
       <material
         name="">
@@ -710,7 +710,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Wrist_Pitch_Roll.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Wrist_Pitch_Roll.STL" />
       </geometry>
     </collision>
   </link>
@@ -754,7 +754,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_wrist_yaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_wrist_yaw.STL" />
       </geometry>
       <material
         name="">
@@ -768,7 +768,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_wrist_yaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_wrist_yaw.STL" />
       </geometry>
     </collision>
   </link>
@@ -812,7 +812,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Fixed_Jaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Fixed_Jaw.STL" />
       </geometry>
       <material
         name="">
@@ -826,7 +826,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Fixed_Jaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Fixed_Jaw.STL" />
       </geometry>
     </collision>
   </link>
@@ -870,7 +870,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Moving_Jaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Moving_Jaw.STL" />
       </geometry>
       <material
         name="">
@@ -884,7 +884,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_Moving_Jaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_Moving_Jaw.STL" />
       </geometry>
     </collision>
   </link>
@@ -928,7 +928,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_camera.STL" />
       </geometry>
       <material
         name="">
@@ -942,7 +942,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/left_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/left_camera.STL" />
       </geometry>
     </collision>
   </link>
@@ -972,14 +972,14 @@
     <visual name="right_base_link_chassis">
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="alohamini2pro_urdf/right_Base.STL" />
+        <mesh filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Base.STL" />
       </geometry>
       <material name="white" />
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
-        <mesh filename="alohamini2pro_urdf/right_Base.STL" />
+        <mesh filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Base.STL" />
       </geometry>
     </collision>
   </link>
@@ -1012,7 +1012,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Rotation_Pitch.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Rotation_Pitch.STL" />
       </geometry>
       <material
         name="">
@@ -1026,7 +1026,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Rotation_Pitch.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Rotation_Pitch.STL" />
       </geometry>
     </collision>
   </link>
@@ -1070,7 +1070,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Upper_Arm.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Upper_Arm.STL" />
       </geometry>
       <material
         name="">
@@ -1084,7 +1084,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Upper_Arm.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Upper_Arm.STL" />
       </geometry>
     </collision>
   </link>
@@ -1128,7 +1128,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Lower_Arm.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Lower_Arm.STL" />
       </geometry>
       <material
         name="">
@@ -1142,7 +1142,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Lower_Arm.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Lower_Arm.STL" />
       </geometry>
     </collision>
   </link>
@@ -1186,7 +1186,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Wrist_Pitch_Roll.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Wrist_Pitch_Roll.STL" />
       </geometry>
       <material
         name="">
@@ -1200,7 +1200,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Wrist_Pitch_Roll.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Wrist_Pitch_Roll.STL" />
       </geometry>
     </collision>
   </link>
@@ -1244,7 +1244,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_wrist_yaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_wrist_yaw.STL" />
       </geometry>
       <material
         name="">
@@ -1258,7 +1258,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_wrist_yaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_wrist_yaw.STL" />
       </geometry>
     </collision>
   </link>
@@ -1302,7 +1302,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Fixed_Jaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Fixed_Jaw.STL" />
       </geometry>
       <material
         name="">
@@ -1316,7 +1316,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Fixed_Jaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Fixed_Jaw.STL" />
       </geometry>
     </collision>
   </link>
@@ -1360,7 +1360,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Moving_Jaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Moving_Jaw.STL" />
       </geometry>
       <material
         name="">
@@ -1374,7 +1374,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_Moving_Jaw.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_Moving_Jaw.STL" />
       </geometry>
     </collision>
   </link>
@@ -1418,7 +1418,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_camera.STL" />
       </geometry>
       <material
         name="">
@@ -1432,7 +1432,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://alohamini2pro_urdf/alohamini2pro_meshes/right_camera.STL" />
+          filename="package://micronbotpro_urdf/micronbotpro_meshes/right_camera.STL" />
       </geometry>
     </collision>
   </link>
