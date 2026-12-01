@@ -349,7 +349,27 @@ Not checked: the gripper jaw joint (driven directly by the trigger, not by IK) a
 
 ### Step 8: Quest 3 teleoperation and demonstration recording
 
-Teleoperation and recording solution to be determined.
+Teleoperation and recording solution to be determined. Detailed instructions will be added later.
+
+#### 8.1 Choose and set up the teleoperation software
+
+#### 8.2 Connect the Quest to the Mac
+
+#### 8.3 Connect and check the arm
+
+#### 8.4 Adapt the robot model and interface
+
+#### 8.5 Map the controller to the arm
+
+#### 8.6 Calculate and limit joint commands
+
+#### 8.7 Test without moving the arm
+
+#### 8.8 Test on the physical arm
+
+#### 8.9 Integrate demonstration recording
+
+#### 8.10 Record a pilot, then demonstrations
 
 ### Step 9: Check the demonstration dataset
 
