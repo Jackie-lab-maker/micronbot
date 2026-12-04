@@ -2,6 +2,21 @@
 
 # Trial 3 · Full MicronBot with ACT
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Q["Quest 3 controllers"] --> M["Mac · teleoperation client"]
+    M <-->|"LAN · commands, state, cameras"| P["Raspberry Pi 5 · robot host"]
+    P --> L["Left arm adapter"]
+    P --> R["Right arm adapter"]
+    P --> B["Mobile base and lift adapter"]
+    C["Five cameras · USB layout TBD"] --> P
+    M --> D["Full-robot demonstration dataset"]
+    D --> G["AutoDL GPU · ACT training"]
+    G --> E["ACT checkpoint · robot evaluation"]
+```
+
 Trial 3 trains and evaluates a new ACT baseline on the whole robot. The Raspberry Pi 5 on the robot connects to three servo adapters (left arm, right arm, mobile base) and five cameras (one on each arm, one on the lifter chest, two on the head), and the Mac controls it as the PC client over SSH and the local network. Quest 3 controllers still act as the fake leader arm. It follows `alohamini.md`. It has not started: the Pi has no SSH access yet.
 
 **Goal:** use MicronBot to unpack a cardboard box and clear it away, in two tasks:

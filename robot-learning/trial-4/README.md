@@ -2,6 +2,17 @@
 
 # Trial 4 · Full MicronBot with pi_0 and GR00T
 
+## Architecture
+
+```mermaid
+flowchart LR
+    D["Trial 3 full-robot demonstrations"] --> P["AutoDL GPU · pi_0 fine-tuning"]
+    D --> G["AutoDL GPU · GR00T fine-tuning"]
+    P --> E["Evaluate on full MicronBot"]
+    G --> E
+    A["Trial 3 ACT baseline"] --> E
+```
+
 After Trial 3 establishes the full-robot ACT baseline, fine-tune pretrained pi_0 and GR00T on AutoDL cloud GPUs using the same full-robot demonstrations. Use the same hardware, tasks and evaluation protocol to compare both models with ACT.
 
 ```mermaid

@@ -2,6 +2,19 @@
 
 # Trial 2 · Two MicronArms with ACT
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Q["Quest 3 controllers"] --> M["Mac · two-arm teleoperation and recording"]
+    M -->|"USB"| L["Servo adapter · left MicronArm"]
+    M -->|"USB"| R["Servo adapter · right MicronArm"]
+    C["Trial 1 camera · additional views TBD"] -->|"USB"| M
+    M --> D["Two-arm demonstration dataset"]
+    D --> G["AutoDL GPU · ACT training"]
+    G --> P["ACT checkpoint · robot evaluation"]
+```
+
 Trial 2 uses the same Mac-based setup as Trial 1, with a second AM-ARM200 follower arm added. Both arms connect to the Mac through their USB servo adapters and receive 12 V power. The Trial 1 camera and Quest 3 controller approach carry over, with two-arm control and recording to be integrated. The task, mounting, USB port layout and any additional cameras are to be determined.
 
 **Status:** Planned. No two-arm setup, demonstrations or ACT results are recorded yet.

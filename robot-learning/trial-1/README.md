@@ -2,6 +2,18 @@
 
 # Trial 1 · Single-arm MicronArm with ACT
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Q["Quest 3 controllers"] --> M["Mac · teleoperation and recording"]
+    M -->|"USB"| A["Servo adapter · MicronArm"]
+    C["Camera"] -->|"USB"| M
+    M --> D["Demonstration dataset"]
+    D --> G["AutoDL GPU · ACT training"]
+    G --> P["ACT checkpoint · robot evaluation"]
+```
+
 **Goal.** Train and evaluate ACT to pick up a red object and place it in a box with the single arm.
 
 ### Status
