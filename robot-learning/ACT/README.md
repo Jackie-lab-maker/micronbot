@@ -1,6 +1,6 @@
 # Action Chunking with Transformers (ACT)
 
-[Robot-learning overview](../README.md) · [Trial 2 overview](../trial-2/README.md) · [Original paper (PDF)](https://arxiv.org/pdf/2304.13705) · [LeRobot implementation guide](https://huggingface.co/docs/lerobot/act) · [Project website](https://tonyzhaozh.github.io/aloha/)
+[Robot-learning overview](../README.md) · [Trial 2](../trial-2/README.md) · [Trial 3](../trial-3/README.md) · [Trial 4](../trial-4/README.md) · [Original paper (PDF)](https://arxiv.org/pdf/2304.13705) · [LeRobot implementation guide](https://huggingface.co/docs/lerobot/act) · [Project website](https://tonyzhaozh.github.io/aloha/)
 
 **Reference:** Zhao, T. Z., Kumar, V., Levine, S., & Finn, C. (2023). *Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware*. arXiv:2304.13705. [Local reference copy, v1](references/2304.13705.pdf).
 
@@ -130,12 +130,12 @@ lerobot-train \
 
 The upstream guide uses `lerobot-rollout` for evaluation. Its single-arm example is not a drop-in command for micronbot; use the full-robot AlohaMini client and verify supported rollout integration. Do not publish internal datasets or checkpoints unless authorized.
 
-## 7. Application to Trial 2 and Trial 3
+## 7. Application to Trials 2–4
 
 - Keep training separate from the single-arm Trial 1 checkpoint.
 - Establish safe teleoperation, synchronized observations and consistent command labels before collecting demonstrations.
 - Validate inference latency, command limits, watchdog and safe stopping in a controlled test environment before autonomous rollouts.
-- Compare ACT, pi_0 and GR00T on the same Trial 2 dataset and matched task conditions. Log about 20 evaluations per policy, checkpoint, successes, failure modes and timing.
+- Compare ACT, pi_0 and GR00T on the same Trial 3 full-robot dataset and matched task conditions. Log about 20 evaluations per policy, checkpoint, successes, failure modes and timing.
 
 **Status:** Implementation and evaluation pending; these are planned procedures, not results.
 

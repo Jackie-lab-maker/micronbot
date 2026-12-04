@@ -6,13 +6,12 @@ Nov 23, 2026 · Jackie
 
 MicronBot adapts the AlohaMini dual-arm mobile robot for assembly and test warehouse work. Quest 3 controllers provide teleoperation for collecting demonstrations.
 
-| | Trial 1 · MicronArm with ACT | Trial 2 · Full MicronBot with ACT | Trial 3 · Full MicronBot with pi_0 and GR00T |
+| Trial | Robot | Model | State |
 | --- | --- | --- | --- |
-| Scope | One AM-ARM200 follower arm and one camera | Two arms, cameras, lift and mobile base | Same full-robot setup and tasks as Trial 2 |
-| Training | Train ACT on single-arm demonstrations on an AutoDL cloud GPU | Train a separate ACT baseline on full-robot demonstrations on an AutoDL cloud GPU | Fine-tune pretrained pi_0 and GR00T on the Trial 2 dataset on AutoDL cloud GPUs |
-| Connection | Mac connects directly to the servo adapter and camera over USB | Raspberry Pi 5 hosts the robot, and the Mac connects over the local network | Same hardware and network as Trial 2 |
-| Reference | [AM-ARM200 setup](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md) | [AlohaMini setup](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/alohamini.md) | Same AlohaMini setup as Trial 2 |
-| State | Arm, camera and URDF verified. Quest test and ACT training pending. | Planned. Pi SSH access is the first blocker. | Planned after the full-robot ACT baseline. |
+| [1 · MicronArm](trial-1/README.md) | One arm and camera | ACT on AutoDL | Arm, camera and URDF verified. Teleoperation and training pending. |
+| [2 · Two MicronArms](trial-2/README.md) | Two AM-ARM200 arms connected to the Mac, using the Trial 1 setup | ACT on AutoDL | Planned. Two-arm integration and task pending. |
+| [3 · Full MicronBot](trial-3/README.md) | Two arms, cameras, lift and mobile base | ACT on AutoDL | Planned. Pi SSH access is the first blocker. |
+| [4 · Full MicronBot](trial-4/README.md) | Same full robot as Trial 3 | Fine-tune pi_0 and GR00T on AutoDL | Planned after Trial 3. |
 
 ## Trial 1 · Single-arm MicronArm with ACT
 
@@ -28,7 +27,7 @@ Trial 1 follows `am-arm200.md`: one follower arm and one camera on the Mac, driv
 
 ### Status
 
-The arm, camera, calibration and URDF are set up and verified on the Mac. The existing Quest stream is a prototype. The Step 8 teleoperation and recording solution is to be determined. Trial 2, the whole robot on a Raspberry Pi 5, is described after this trial.
+The arm, camera, calibration and URDF are set up and verified on the Mac. The existing Quest stream is a prototype. The Step 8 teleoperation and recording solution is to be determined. Trial 2 adds a second arm. Trial 3 moves to the full robot on a Raspberry Pi 5.
 
 | Step | Item | State | Note |
 | --- | --- | --- | --- |
@@ -56,7 +55,7 @@ flowchart LR
     C["USB camera"] -- "USB" --> M
 ```
 
-Solid boxes work and are verified today. The Quest-to-Mac link and the retarget and IK stage are not confirmed or built yet. Trial 2 moves the same control loop onto a Pi 5 host, with the Mac as the client over the LAN.
+Solid boxes work and are verified today. The Quest-to-Mac link and the retarget and IK stage are not confirmed or built yet. Trial 2 explores two-arm control. Trial 3 plans to connect the full robot through a Pi 5 host.
 
 ### Hardware and software
 
@@ -69,7 +68,7 @@ The setup is one AM-ARM200 follower arm and one USB camera driven from a Mac, wi
 - Mac (Apple silicon laptop)
 - USB camera: macOS camera index 2, 1080p native, used at 640x480 and 30 fps
 - Meta Quest 3 and controllers, on the same Wi-Fi network as the Mac
-- Raspberry Pi 5: not used in this trial (see Trial 2)
+- Raspberry Pi 5: not used in this trial (see Trial 3)
 
 **Software**
 
@@ -393,9 +392,9 @@ All ACT training and pi_0 and GR00T post-training and fine-tuning run on [AutoDL
 
 | Workload | Starting AutoDL instance | Notes |
 | --- | --- | --- |
-| Trial 1 and 2 ACT | 1× RTX 4090, 24 GB | Start with one GPU and monitor VRAM for the actual batch size and camera setup. |
-| Trial 3 pi_0 LoRA | 1× RTX 4090, 24 GB | openpi lists more than 22.5 GB VRAM. This leaves little headroom, so reduce batch size if necessary or use an 80 GB GPU. |
-| Trial 3 GR00T N1.7 | 1× A100, 80 GB | NVIDIA lists 40 GB+ for default fine-tuning. 80 GB provides additional headroom for this robot's camera and action configuration. |
+| Trials 1, 2 and 3 ACT | 1× RTX 4090, 24 GB | Start with one GPU and monitor VRAM for the actual batch size and camera setup. |
+| Trial 4 pi_0 LoRA | 1× RTX 4090, 24 GB | openpi lists more than 22.5 GB VRAM. This leaves little headroom, so reduce batch size if necessary or use an 80 GB GPU. |
+| Trial 4 GR00T N1.7 | 1× A100, 80 GB | NVIDIA lists 40 GB+ for default fine-tuning. 80 GB provides additional headroom for this robot's camera and action configuration. |
 | pi_0 full fine-tuning | 1× A100, 80 GB | Use if full fine-tuning is chosen. openpi lists more than 70 GB VRAM. |
 
 Choose an available pay-as-you-go instance for the run, review the current GPU, storage and networking charges on AutoDL, and retain datasets and checkpoints in persistent storage. GPU availability, price and required memory depend on the instance and training settings. Validate with a short run before committing to a longer session.
@@ -444,9 +443,27 @@ lerobot-rollout \
 
 Steps 9–11 are planned. Training and rollout commands follow the [AM-ARM200 guide](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md).
 
-## Trial 2 · Full MicronBot with ACT
+## Trial 2 · Two MicronArms with ACT
 
-Trial 2 trains and evaluates a new ACT baseline on the whole robot. The Raspberry Pi 5 on the robot connects to three servo adapters (left arm, right arm, mobile base) and five cameras (one on each arm, one on the lifter chest, two on the head), and the Mac controls it as the PC client over SSH and the local network. Quest 3 controllers still act as the fake leader arm. It follows `alohamini.md`. It has not started: the Pi has no SSH access yet.
+Trial 2 uses the same Mac-based setup as Trial 1, with a second AM-ARM200 follower arm added. Both arms connect to the Mac through their USB servo adapters and receive 12 V power. The Trial 1 camera and Quest 3 controller approach carry over, with two-arm control and recording to be integrated. The task, mounting, USB port layout and any additional cameras are to be determined.
+
+**Status:** Planned. No two-arm setup, demonstrations or ACT results are recorded yet.
+
+### Planned steps
+
+1. Choose a two-arm task and define success and starting conditions.
+2. Connect, power and calibrate each arm independently. Record its serial port and calibration ID.
+3. Establish the mounting and coordinate frames, check each arm model and verify joint names, units and limits.
+4. Select and adapt a two-arm teleoperation and recording approach. Test each arm individually, then coordinated control.
+5. Configure cameras and record a pilot with synchronized images, measured state and commanded actions for both arms.
+6. Inspect the pilot and collect demonstrations of the selected task.
+7. Train a separate two-arm ACT policy on an AutoDL cloud GPU. Evaluate it and record the dataset, checkpoint and results.
+
+See the [Trial 2 overview](trial-2/README.md).
+
+## Trial 3 · Full MicronBot with ACT
+
+Trial 3 trains and evaluates a new ACT baseline on the whole robot. The Raspberry Pi 5 on the robot connects to three servo adapters (left arm, right arm, mobile base) and five cameras (one on each arm, one on the lifter chest, two on the head), and the Mac controls it as the PC client over SSH and the local network. Quest 3 controllers still act as the fake leader arm. It follows `alohamini.md`. It has not started: the Pi has no SSH access yet.
 
 **Goal:** use MicronBot to unpack a cardboard box and clear it away, in two tasks:
 
@@ -513,9 +530,9 @@ python examples/alohamini/replay_bi.py \
 
 The doc's `teleoperate_bi.py` and `record_bi.py` require a leader arm, so they cannot be used with the Quest. Our own Quest client will talk to the host the same way.
 
-### What changes from Trial 1
+### What changes from Trial 2
 
-The Quest stream, the retargeting math, the IK and the URDF tooling carry over unchanged. Only the robot-side connection and its conventions change.
+Assess which teleoperation and URDF components from Trials 1 and 2 can be reused. Compatibility with the full-robot host remains to be verified.
 
 **Carries over**
 
@@ -533,9 +550,9 @@ The Quest stream, the retargeting math, the IK and the URDF tooling carry over u
 - **Two arms.** The URDF is the left arm. The right arm needs a mirrored URDF, and each controller maps to its own arm.
 - **Cameras** come from the Pi's camera stream, not directly from the Mac.
 
-To keep the switch cheap, the control loop is written against a small `ArmInterface` with `read_joints_deg()` and `send_joints_deg(q)`. In Trial 1 it wraps `SOFollower`, and in Trial 2 only that wrapper changes.
+A joint-reading and command interface is a proposed integration approach. Its implementation and compatibility with the full-robot client remain to be verified.
 
-### Moving the base in Trial 2
+### Moving the base in Trial 3
 
 Start with teleoperation and evaluate the other two base control options in order.
 
@@ -597,18 +614,18 @@ The first blocker is getting SSH access to the Pi. None of these steps has been 
    ```
 
 7. **Rerun the alignment check** on the new robot object, then port the Quest control loop to it through `ArmInterface`.
-8. **Record full-robot demonstrations** with the Quest teleoperator in LeRobot format. Keep camera views, joint states and action definitions consistent, and label each task in language for Trial 3.
-9. **Train ACT on the full-robot dataset** on an AutoDL cloud GPU. Evaluate the checkpoint on about 20 runs and record the setup and success criteria for Trial 3.
+8. **Record full-robot demonstrations** with the Quest teleoperator in LeRobot format. Keep camera views, joint states and action definitions consistent, and label each task in language for Trial 4.
+9. **Train ACT on the full-robot dataset** on an AutoDL cloud GPU. Evaluate the checkpoint on about 20 runs and record the setup and success criteria for Trial 4.
 
-## Trial 3 · Full MicronBot with pi_0 and GR00T
+## Trial 4 · Full MicronBot with pi_0 and GR00T
 
-After Trial 2 establishes the full-robot ACT baseline, fine-tune pretrained pi_0 and GR00T on AutoDL cloud GPUs using the same full-robot demonstrations. Use the same hardware, tasks and evaluation protocol to compare both models with ACT.
+After Trial 3 establishes the full-robot ACT baseline, fine-tune pretrained pi_0 and GR00T on AutoDL cloud GPUs using the same full-robot demonstrations. Use the same hardware, tasks and evaluation protocol to compare both models with ACT.
 
 ```mermaid
 flowchart LR
-    R["Trial 2 dataset<br/>full-robot demonstrations"] --> P["Fine-tune pi_0"]
+    R["Trial 3 dataset<br/>full-robot demonstrations"] --> P["Fine-tune pi_0"]
     R --> G["Fine-tune GR00T"]
-    A["Trial 2 ACT baseline"] --> E["Compare on the same tasks<br/>about 20 runs per policy"]
+    A["Trial 3 ACT baseline"] --> E["Compare on the same tasks<br/>about 20 runs per policy"]
     P --> E
     G --> E
 ```
@@ -616,12 +633,12 @@ flowchart LR
 | Model | Role | What it is | Fine-tune hardware |
 | --- | --- | --- | --- |
 | ACT | Baseline, trained from scratch | Small policy in LeRobot, action chunking with a CVAE | AutoDL: 1× RTX 4090, 24 GB |
-| pi_0 | Trial 3 pretrained model | 3B-parameter flow-matching vision-language-action model from Physical Intelligence, via [openpi](https://github.com/Physical-Intelligence/openpi) or LeRobot's [pi0](https://huggingface.co/docs/lerobot/pi0) | AutoDL: 1× RTX 4090, 24 GB for LoRA; A100 80 GB for full fine-tuning |
-| GR00T N1.7 | Trial 3 pretrained model | 3B-parameter open vision-language-action model from NVIDIA, with a Cosmos-Reason2-2B backbone and a diffusion transformer action head ([Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T)) | AutoDL: 1× A100, 80 GB for fine-tuning; inference needs 16 GB+ |
+| pi_0 | Trial 4 pretrained model | 3B-parameter flow-matching vision-language-action model from Physical Intelligence, via [openpi](https://github.com/Physical-Intelligence/openpi) or LeRobot's [pi0](https://huggingface.co/docs/lerobot/pi0) | AutoDL: 1× RTX 4090, 24 GB for LoRA; A100 80 GB for full fine-tuning |
+| GR00T N1.7 | Trial 4 pretrained model | 3B-parameter open vision-language-action model from NVIDIA, with a Cosmos-Reason2-2B backbone and a diffusion transformer action head ([Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T)) | AutoDL: 1× A100, 80 GB for fine-tuning; inference needs 16 GB+ |
 
 ### Steps
 
-1. **Reuse the full-robot dataset and ACT baseline from Trial 2.** Keep the camera views, joint states, action definitions and task labels consistent across both fine-tuning runs.
+1. **Reuse the full-robot dataset and ACT baseline from Trial 3.** Keep the camera views, joint states, action definitions and task labels consistent across both fine-tuning runs.
 2. **Fine-tune pi_0.** On AutoDL, start with LoRA on one RTX 4090 (24 GB) using the LeRobot or openpi training path with our dataset. Monitor memory and reduce batch size if needed.
 3. **Fine-tune GR00T on an AutoDL GPU.** Its data is a variant of the LeRobot v2 layout with an extra `meta/modality.json`, and `convert_v3_to_v2.py` converts LeRobot v3 data. Register the robot with the `NEW_EMBODIMENT` tag and a modality config, using `examples/SO100/so100_config.py` as the closest example. The base model needs gated Hugging Face access to `nvidia/Cosmos-Reason2-2B`. The repo's single-GPU example:
 
@@ -635,7 +652,7 @@ flowchart LR
        --num-gpus 1 --output-dir <output_dir> \
        --max-steps 2000 --global-batch-size 32
    ```
-4. **Compare pi_0 and GR00T with the Trial 2 ACT baseline.** Run about 20 evaluations per policy using the same tasks, starting conditions and success criteria. Log failures for the next round of data collection.
+4. **Compare pi_0 and GR00T with the Trial 3 ACT baseline.** Run about 20 evaluations per policy using the same tasks, starting conditions and success criteria. Log failures for the next round of data collection.
 
 ### Open questions
 
