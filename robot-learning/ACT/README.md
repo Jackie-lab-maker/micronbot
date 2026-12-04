@@ -1,5 +1,7 @@
 # Action Chunking with Transformers (ACT)
 
+[Original ACT code and instructions](UPSTREAM_README.md)
+
 [Robot-learning overview](../README.md) · [Trial 2](../trial-2/README.md) · [Trial 3](../trial-3/README.md) · [Trial 4](../trial-4/README.md) · [Original paper (PDF)](https://arxiv.org/pdf/2304.13705) · [LeRobot implementation guide](https://huggingface.co/docs/lerobot/act) · [Project website](https://tonyzhaozh.github.io/aloha/)
 
 The figures below are excerpts from the supplied v1 paper, credited to its authors. Confirm redistribution rights before uploading the PDF or figure images to a public repository. Published ALOHA experiments are not micronbot results.
