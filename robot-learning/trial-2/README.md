@@ -8,7 +8,7 @@ Establish a separate full-robot ACT baseline for cardboard-box opening and empty
 
 ## Documentation
 
-- [Action Chunking with Transformers — theory, paper figures and implementation](ACT/README.md)
+- [Action Chunking with Transformers — theory, paper figures and implementation](../ACT/README.md)
 - [Robot-learning project plan](../README.md)
 - [LeRobot ACT documentation](https://huggingface.co/docs/lerobot/act)
 - [Original ACT paper](https://arxiv.org/abs/2304.13705)

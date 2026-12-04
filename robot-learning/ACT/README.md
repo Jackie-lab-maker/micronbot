@@ -1,6 +1,6 @@
 # Action Chunking with Transformers (ACT)
 
-[Trial 2 overview](../README.md) · [Original paper (PDF)](https://arxiv.org/pdf/2304.13705) · [LeRobot implementation guide](https://huggingface.co/docs/lerobot/act) · [Project website](https://tonyzhaozh.github.io/aloha/)
+[Robot-learning overview](../README.md) · [Trial 2 overview](../trial-2/README.md) · [Original paper (PDF)](https://arxiv.org/pdf/2304.13705) · [LeRobot implementation guide](https://huggingface.co/docs/lerobot/act) · [Project website](https://tonyzhaozh.github.io/aloha/)
 
 **Reference:** Zhao, T. Z., Kumar, V., Levine, S., & Finn, C. (2023). *Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware*. arXiv:2304.13705. [Local reference copy, v1](references/2304.13705.pdf).
 
