@@ -1,7 +1,5 @@
 # MicronBot: Robot Learning
 
-[Action Chunking with Transformers (ACT) — shared research and implementation reference](ACT/README.md)
-
 Nov 23, 2026 · Jackie
 
 MicronBot adapts the AlohaMini dual-arm mobile robot for assembly and test warehouse work. Quest 3 controllers provide teleoperation for collecting demonstrations.
