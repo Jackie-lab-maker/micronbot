@@ -15,12 +15,6 @@ MicronBot adapts the AlohaMini dual-arm mobile robot for assembly and test wareh
 
 Trial 1 follows `am-arm200.md`: one follower arm and one camera on the Mac, driven by Quest 3 controllers.
 
-
-![AM-ARM200 robot arm demonstration](https://raw.githubusercontent.com/liyiteng/AM-ARM/5b03af1ef6c80595bd988e0137cf8e7c35811eb6/am-arm200/media/demo-am200.gif)
-
-*Reference demonstration of the AM-ARM200 from [Li Yiteng and Wu Zhiyong's AM-ARM project](https://github.com/liyiteng/AM-ARM).*
-
-
 **Goal.** Train and evaluate ACT to pick up a red object and place it in a box with the single arm.
 
 ### Status
