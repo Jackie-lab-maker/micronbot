@@ -13,8 +13,6 @@ MicronBot adapts the AlohaMini dual-arm mobile robot for assembly and test wareh
 
 ## Trial 1 · Single-arm MicronArm with ACT
 
-Trial 1 follows `am-arm200.md`: one follower arm and one camera on the Mac, driven by Quest 3 controllers.
-
 **Goal.** Train and evaluate ACT to pick up a red object and place it in a box with the single arm.
 
 ### Status
