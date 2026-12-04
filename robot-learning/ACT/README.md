@@ -2,8 +2,6 @@
 
 [Robot-learning overview](../README.md) · [Trial 2](../trial-2/README.md) · [Trial 3](../trial-3/README.md) · [Trial 4](../trial-4/README.md) · [Original paper (PDF)](https://arxiv.org/pdf/2304.13705) · [LeRobot implementation guide](https://huggingface.co/docs/lerobot/act) · [Project website](https://tonyzhaozh.github.io/aloha/)
 
-**Reference:** Zhao, T. Z., Kumar, V., Levine, S., & Finn, C. (2023). *Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware*. arXiv:2304.13705. [Local reference copy, v1](references/2304.13705.pdf).
-
 The figures below are excerpts from the supplied v1 paper, credited to its authors. Confirm redistribution rights before uploading the PDF or figure images to a public repository. Published ALOHA experiments are not micronbot results.
 
 ## 1. Motivation and hardware context
