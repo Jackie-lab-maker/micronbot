@@ -1,5 +1,12 @@
 # MicronBot · Robot learning architectures
 
+| Trial | Robot | Model | State |
+| --- | --- | --- | --- |
+| [1 · MicronArm](trial-1/README.md) | One arm and camera | ACT on AutoDL | Arm, camera and URDF verified. Teleoperation and training pending. |
+| [2 · Two MicronArms](trial-2/README.md) | Two AM-ARM200 arms connected to the Mac, using the Trial 1 setup | ACT on AutoDL | Planned. Two-arm integration and task pending. |
+| [3 · Full MicronBot](trial-3/README.md) | Two arms, cameras, lift and mobile base | ACT on AutoDL | Planned. Pi SSH access is the first blocker. |
+| [4 · Full MicronBot](trial-4/README.md) | Same full robot as Trial 3 | Fine-tune pi_0 and GR00T on AutoDL | Planned after Trial 3. |
+
 ## Trial 1 · One MicronArm with ACT
 
 ### Architecture
@@ -14,7 +21,7 @@ flowchart LR
     G --> P["ACT checkpoint · robot evaluation"]
 ```
 
-[ACT model README](https://github.com/tonyzhaozh/act/blob/main/README.md)
+[ACT model README](ACT/README.md)
 
 ## Trial 2 · Two MicronArms with ACT
 
@@ -31,7 +38,7 @@ flowchart LR
     G --> P["ACT checkpoint · robot evaluation"]
 ```
 
-[ACT model README](https://github.com/tonyzhaozh/act/blob/main/README.md)
+[ACT model README](ACT/README.md)
 
 ## Trial 3 · Full MicronBot with ACT
 
@@ -50,7 +57,7 @@ flowchart LR
     G --> E["ACT checkpoint · robot evaluation"]
 ```
 
-[ACT model README](https://github.com/tonyzhaozh/act/blob/main/README.md)
+[ACT model README](ACT/README.md)
 
 ## Trial 4 · Full MicronBot with pi_0 and GR00T
 
