@@ -84,7 +84,7 @@ AlohaMini’s LeRobot integration is maintained in a separate repository and thi
 - **lerobot_alohamini:** https://github.com/liyiteng/lerobot_alohamini
 
 
-For the detail process of each trail done on the micronbot, see
+For the detail process of each trial done on the micronbot, see
 - **trial 1:** [https://github.com/liyiteng/lerobot_alohamini](https://github.com/Jackie-lab-maker/micronbot/tree/main/robot-learning/trial-1)
 - **trial 2:** [https://github.com/liyiteng/lerobot_alohamini](https://github.com/Jackie-lab-maker/micronbot/tree/main/robot-learning/trial-2)
 - **trial 3:** [https://github.com/liyiteng/lerobot_alohamini](https://github.com/Jackie-lab-maker/micronbot/tree/main/robot-learning/trial-3)
