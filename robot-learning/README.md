@@ -1,4 +1,4 @@
-# MicronBot · Robot learning architectures
+# MicronBot · Robot learning Guide
 
 | Trial | Robot | Model | State |
 | --- | --- | --- | --- |
