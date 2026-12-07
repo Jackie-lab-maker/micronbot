@@ -78,14 +78,17 @@ flowchart LR
 # Software (LeRobot Integration)
 
 
-AlohaMini’s LeRobot integration is maintained in a separate repository:
+AlohaMini’s LeRobot integration is maintained in a separate repository and this is the general process for post-training using a physical leader arm:
 
 
 - **lerobot_alohamini:** https://github.com/liyiteng/lerobot_alohamini
 
 
-This repository is the **single source of truth** for AlohaMini software support (installation, configuration, teleop, dataset recording, etc.).
-
+For the detail process of each trail done on the micronbot, see 
+**trial 1:** [https://github.com/liyiteng/lerobot_alohamini](https://github.com/Jackie-lab-maker/micronbot/tree/main/robot-learning/trial-1)
+**trial 2:** [https://github.com/liyiteng/lerobot_alohamini](https://github.com/Jackie-lab-maker/micronbot/tree/main/robot-learning/trial-2)
+**trial 3:** [https://github.com/liyiteng/lerobot_alohamini](https://github.com/Jackie-lab-maker/micronbot/tree/main/robot-learning/trial-3)
+**trial 4:** [https://github.com/liyiteng/lerobot_alohamini](https://github.com/Jackie-lab-maker/micronbot/tree/main/robot-learning/trial-4)
 
 ## Recommended workflow
 
