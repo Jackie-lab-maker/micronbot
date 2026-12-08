@@ -2,7 +2,7 @@
 
 micronbot is the reinforced successor to AlohaMini1. It uses AM-ARM200 arms instead of SO-ARM100/101, upgrades the lift servo from STS-3215 to high-torque STS-3095, and strengthens the chassis for higher base loads. All printed parts are designed to fit a standard Bambu P2S printer.
 
-This guide covers the micronbot Mobile Base 2 assembly. Prepare the follower and leader arms in advance using the [AM-ARM200 Assembly Guide](https://github.com/liyiteng/AM-ARM/tree/main/am-arm200).
+This guide covers the micronbot Mobile Base 2 assembly. See micronarm assembly guide. 
 
 ## Servo ID Setup
 
