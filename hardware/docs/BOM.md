@@ -34,7 +34,7 @@ micronbot follows the same Client/Host architecture as LeKiwi:
 | DC splitter cable | 1-to-2, 30 cm | 1 | ~$0.60 | Amazon | ¥4.5 | [Taobao](https://e.tb.cn/h.ivLJNFtMOZ50iFx?tk=GN8V5ki58UN) |
 | DC extension cable | 1 m | 2 | ~$0.30 | Amazon | ¥2.3 | [Taobao](https://e.tb.cn/h.iucAEva43LkxQz1?tk=INAY5k79Qyz) |
 | Servo extension cable | 90 cm, Feetech 3-pin | 2 | ~$0.30 | [Alibaba](https://www.alibaba.com/product-detail/3P-5264-Interface-Bus-Actuator-Connection_1601635790774.html) | ¥2 | Feetech channel |
-| 3D-printed parts | PLA/PETG/ABS, Bambu P2S | — | ~4 kg filament | — | — | `../manufacturing/mobile_base2/stl/` |
+| 3D-printed parts | PLA/PETG/ABS, Bambu P2S | — | ~4 kg filament | — | — | `../electromech/mobile_base2/stl/` |
 
 ---
 
@@ -52,7 +52,7 @@ Each arm: **6+1 DoF, 52 cm reach, 1 kg payload** — based on AM-ARM200.
 | Camera — wrist | H65V1, 720p, 2.4 mm, 2 m cable | 2 | ~$17 | Amazon | ¥122 | [Taobao](https://item.taobao.com/item.htm?id=666278411821) |
 | Bus servo controller | Waveshare Bus Servo Adapter A | 2 | $5.00 | [Waveshare](https://www.waveshare.com/bus-servo-adapter-a.htm) | ¥27 | [Tmall](https://detail.tmall.com/item.htm?id=738817173460) |
 | USB Type-C cable | 1 m (arm → Pi 5) | 4 | — | — | ¥4.8 | [pinduoduo](https://mobile.yangkeduo.com/goods1.html?ps=fDPvH0kvgs) |
-| 3D-printed parts | PLA/PETG/ABS, Bambu P2S | — | — | — | — | `../manufacturing/micronarm/stl/` |
+| 3D-printed parts | PLA/PETG/ABS, Bambu P2S | — | — | — | — | `../electromech/micronarm/stl/` |
 
 ---
 
@@ -66,7 +66,7 @@ Each arm: **6+1 DoF, 52 cm reach, 1 kg payload** — based on AM-ARM200.
 | Power supply 5V | DC 5V AC adapter | 1 | $12.99 | [Amazon](https://www.amazon.com/Facmogu-Switching-Transformer-Compatible-5-5x2-1mm/dp/B087LY41PV/) | — | — |
 | USB Type-C cable | 1 m (arm → PC) | 2 | $7.19 | [Amazon](https://www.amazon.com/Charging-etguuds-Charger-Braided-Compatible/dp/B0B8NWLLW2/) | ¥20 | [Tmall](https://detail.tmall.com/item.htm?id=754024805047) |
 | DC splitter cable | 1-to-2, 70 cm | 1 | — | — | ¥6.5 | [Taobao](https://e.tb.cn/h.ivLJNFtMOZ50iFx?tk=GN8V5ki58UN) |
-| 3D-printed parts | PLA/PETG/ABS, Bambu P2S | — | — | — | — | `../manufacturing/micronarm/stl/` |
+| 3D-printed parts | PLA/PETG/ABS, Bambu P2S | — | — | — | — | `../electromech/micronarm/stl/` |
 
 ---
 
