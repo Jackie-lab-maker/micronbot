@@ -6,14 +6,14 @@
 
 ```mermaid
 flowchart LR
-    D["Trial 3 full-robot demonstrations"] --> P["AutoDL GPU · pi_0 fine-tuning"]
+    D["Trial 3 demonstrations<br/>physical leader and follower arms"] --> P["AutoDL GPU · pi_0 fine-tuning"]
     D --> G["AutoDL GPU · GR00T fine-tuning"]
     P --> E["Evaluate on full MicronBot"]
     G --> E
     A["Trial 3 ACT baseline"] --> E
 ```
 
-After Trial 3 establishes the full-robot ACT baseline, fine-tune pretrained pi_0 and GR00T on AutoDL cloud GPUs using the same full-robot demonstrations. Use the same hardware, tasks and evaluation protocol to compare both models with ACT.
+After Trial 3 establishes the full-robot ACT baseline, fine-tune pretrained pi_0 and GR00T on AutoDL cloud GPUs using the same full-robot demonstrations collected with the physical leader and follower arms. Use the same hardware, tasks and evaluation protocol to compare both models with ACT.
 
 ```mermaid
 flowchart LR

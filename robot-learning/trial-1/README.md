@@ -6,8 +6,8 @@
 
 ```mermaid
 flowchart LR
-    L["AM-ARM200 leader"] --> M["Mac · teleoperation and recording"]
-    M -->|"USB"| A["Servo adapter · MicronArm"]
+    L["AM-ARM200 leader"] -->|"USB"| M["Mac · teleoperation and recording"]
+    M -->|"USB"| A["AM-ARM200 follower"]
     C["Camera"] -->|"USB"| M
     M --> D["Demonstration dataset"]
     D --> G["AutoDL GPU · ACT training"]
@@ -18,13 +18,13 @@ flowchart LR
 
 ### Status
 
-The current recording setup uses an AM-ARM200 leader and follower on the Mac with a GC02 USB camera. The training dataset contains **2/50 accepted demonstrations** in this snapshot. The Quest work below documents the earlier prototype. Trial 2 adds a second arm, and Trial 3 moves to the full robot on a Raspberry Pi 5.
+The current recording setup uses an AM-ARM200 leader and follower on the Mac with a GC02 USB camera. The training dataset contains **2/50 accepted demonstrations** in this snapshot. Trial 2 adds a second arm, and Trial 3 moves to the full robot on a Raspberry Pi 5.
 
 | Step | Item | State | Note |
 | --- | --- | --- | --- |
 | 1 | Install LeRobot on the Mac | Done | `lerobot_alohamini` installed |
-| 2 | Find the servo adapter port | Done | Recheck if the port changes |
-| 3 | Calibrate the follower arm | Done | Lift and elbow ranges look narrow, see Gotchas |
+| 2 | Identify both serial ports | Done | Recheck after reconnecting an arm |
+| 3 | Calibrate the leader and follower | Done | Calibration IDs are `my_leader` and `am200_follower` |
 | 4 | Set up the USB camera | Done | GC02 footage stored at 640×360 and 8 fps |
 | 5 | Test joint readings, camera and small motion | Done | |
 | 6 | Prepare the URDF for IK | Done | Calibration limits, axis corrections and tip frame added |
@@ -34,75 +34,19 @@ The current recording setup uses an AM-ARM200 leader and follower on the Mac wit
 | 10 | Train ACT | Not started | Planned on an AutoDL cloud GPU |
 | 11 | Evaluate ACT on the arm | Not started | About 20 attempts per checkpoint, then iterate |
 
-### Earlier Quest architecture
+### Hardware and software
 
-The Mac does the work of both the Raspberry Pi and the PC: it reads the Quest, computes the IK and drives the arm over USB.
-
-```mermaid
-flowchart LR
-    Q["Quest 3 controllers<br/>WebXR page"] -- "WSS :8443" --> M["Mac<br/>server + retarget + IK"]
-    M -- "USB" --> S["Servo adapter<br/>(12 V supply)"]
-    S --> A["AM-ARM200<br/>follower arm"]
-    C["USB camera"] -- "USB" --> M
-```
-
-Solid boxes work and are verified today. The Quest-to-Mac link and the retarget and IK stage are not confirmed or built yet. Trial 2 explores two-arm control. Trial 3 plans to connect the full robot through a Pi 5 host.
-
-### Hardware and software for the earlier Quest prototype
-
-The prototype used one AM-ARM200 follower and one USB camera on a Mac, with Quest 3 controllers intended as the leader.
-
-**Hardware**
-
-- AM-ARM200 follower arm: 6+1 DoF (six joints plus gripper), STS3215 and STS3095 servos
-- Waveshare servo controller (USB) and a 12 V supply. USB alone does not power the servos.
-- Mac (Apple silicon laptop)
-- USB camera: macOS camera index 2, 1080p native, used at 640x480 and 30 fps
-- Meta Quest 3 and controllers, on the same Wi-Fi network as the Mac
-- Raspberry Pi 5: not used in this trial (see Trial 3)
-
-**Software**
-
-- Fork [`liyiteng/lerobot_alohamini`](https://github.com/liyiteng/lerobot_alohamini), based on Hugging Face LeRobot
-- Python 3.12 in a conda environment named `lerobot_alohamini`
-- `placo` for kinematics, installed by the `[all]` extras
-- `aiohttp` for the Quest stream server, `matplotlib` for the alignment drawing
+- Physical AM-ARM200 leader with a USB servo adapter and a dedicated 5 V supply.
+- Standard AM-ARM200 follower with a USB servo adapter and a dedicated 12 V supply.
+- Apple silicon Mac running LeRobot in a Python 3.12 Conda environment.
+- GC02 USB camera, with live preview and recording through AVFoundation and FFmpeg.
 
 ### Repo layout
 
-All custom scripts sit in the repo root, the URDFs in `assets/am_arm200/`, and the Quest stream in `quest_teleop/`.
-
-```text
-lerobot_alohamini/
-├── assets/am_arm200/
-│   ├── am-arm200.urdf             # working URDF: renamed joints, real limits, flipped axes, tip link
-│   ├── am-arm200.original.urdf    # untouched copy as received
-│   └── am-arm200-ik.urdf          # generated kinematics-only copy (no meshes), used by the IK
-├── test_follower.py               # connect, read joints and a camera frame
-├── test_move.py                   # nudge shoulder_pan by +5 deg and back
-├── fk_monitor.py                  # live joint angles and forward-kinematics position
-├── align_check.py                 # live skeleton from the URDF vs the real arm
-├── patch_limits.py                # writes calibration ranges into the URDF as joint limits
-├── build_urdf.py                  # axis fixes, tip link, regenerates the IK URDF
-└── quest_teleop/
-    ├── index.html                 # WebXR page, runs in the Quest browser
-    ├── server.py                  # HTTPS and WebSocket server, prints controller data
-    └── cert.pem, key.pem          # self-signed certificate (do not commit)
-```
-
-Copies of all these scripts are in [`scripts/`](../scripts/), exactly as run on the Mac.
-
-The calibration file is stored outside the repo:
-
-```text
-~/.cache/huggingface/lerobot/calibration/robots/so_follower/my_follower.json
-```
-
-Suggested `.gitignore` entry:
-
-```text
-quest_teleop/*.pem
-```
+- [Scripts](scripts/) contains teleoperation, recording, replay and diagnostic tools.
+- [Calibrations](calibrations/) contains the files for this physical leader and follower.
+- [Recordings](recordings/) contains the pilot and accepted training datasets.
+- [Shared scripts](../scripts/) contains the earlier URDF and kinematics tools.
 
 ### Step 1: Install on the Mac
 
@@ -116,7 +60,7 @@ conda activate lerobot_alohamini
 pip install -e ".[all]"
 pip install pyzmq feetech-servo-sdk
 conda install -y ffmpeg=7.1.1 -c conda-forge
-pip install aiohttp matplotlib
+pip install matplotlib
 ```
 
 - `-e` installs the repo in editable mode, so code changes apply without reinstalling.
@@ -130,108 +74,25 @@ python -c "import lerobot; print('lerobot ok')"
 python -c "import placo; print('placo ok')"
 ```
 
-### Step 2: Find the servo port
+### Step 2: Find both servo ports
 
-The servo adapter shows up on macOS as `/dev/tty.usbmodemXXXXXXXX`. Find it with LeRobot's port finder:
-
-```bash
-lerobot-find-port
-```
-
-Follow the prompt: unplug the adapter's USB cable, then press Enter. It prints the port that disappeared. The port in this setup was `/dev/tty.usbmodem5C931508261`.
-
-- The adapter also needs the 12 V supply connected, not just USB.
-- Port names can change after a reconnect or reboot, so run the finder again if the arm is not found.
-
-### Step 3: Calibrate the follower
-
-The follower is calibrated on its own, with no leader arm. The command comes from `docs/alohamini/am-arm200.md` section 3, and the port is passed as a flag, so no config file needs editing:
+Plug in the leader first and list the serial ports. Then plug in the follower and list them again. Use the resulting macOS `/dev/cu.*` paths for `AM_ARM_LEADER_PORT` and `AM_ARM_FOLLOWER_PORT` in the [operating instructions](scripts/README.md). Recheck the paths after reconnecting either arm.
 
 ```bash
-lerobot-calibrate \
-    --robot.type=so101_follower \
-    --robot.port=/dev/tty.usbmodem5C931508261 \
-    --robot.id=my_follower \
-    --robot.arm_profile=am-follower-6dof
+python -m serial.tools.list_ports -v
 ```
 
-For the AM-ARM200 Pro, use `am-follower-6dof-hd` as the arm profile.
+### Step 3: Calibrate the leader and follower
 
-- If a calibration file for that id already exists, the script asks whether to reuse it. Type `c` to recalibrate.
-- Put the arm in the middle of its range and press Enter. Then move every joint slowly to both mechanical stops and press Enter again.
-- Power-cycle the arm after calibrating, as the doc requires.
+Calibrate the arms separately. Use the `am-leader-6dof` profile with ID `my_leader` for the leader and the `am-follower-6dof` profile with ID `am200_follower` for the standard follower. The packaged [calibrations](calibrations/) are for the arms used in this trial. For another physical arm, follow the [AM-ARM200 calibration instructions](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md#3-calibration).
 
-The saved calibration gives these limits, as half-range about the calibrated midpoint:
+### Step 4: Set up the camera
 
-| Joint | Half-range (degrees) |
-| --- | ---: |
-| `shoulder_pan` | 125.5 |
-| `shoulder_lift` | 31.2 |
-| `elbow_flex` | 41.9 |
-| `wrist_flex` | 93.5 |
-| `wrist_yaw` | 95.3 |
-| `wrist_roll` | full turn, not range-limited |
+The recorder selects the GC02 USB camera by name through AVFoundation. It captures at 720p and stores RGB video at 640 × 360 and 8 fps. Use the live preview to frame the object, the box and the complete grasp and release.
 
-Degrees come from servo ticks (4096 per revolution):
+### Step 5: Check both arms
 
-```math
-\theta_{\text{half}} = \frac{\text{range\_max} - \text{range\_min}}{2} \cdot \frac{360}{4095}
-```
-
-`use_degrees` defaults to `True` in the follower config, so joint readings are in degrees.
-
-### Step 4: Cameras
-
-Camera ID 2 is the one in use, configured at 640x480 and 30 fps. List the available cameras and save a test frame from each:
-
-```bash
-lerobot-find-cameras
-```
-
-Three sources were listed on the Mac, and test frames were saved to `outputs/captured_images`. The correct source was identified by opening those images.
-
-- On macOS the list can include the built-in camera and a nearby iPhone (Continuity Camera), so the IDs are not only the cameras you plugged in.
-- Camera 2 reports 1920x1080 at 30 fps natively. It was configured at 640x480 and returns frames of shape (480, 640, 3).
-- Camera IDs can reorder when devices are plugged or unplugged. Keep the cameras connected the same way, and recheck after changes.
-- macOS may ask to let Terminal use the camera. Click Allow.
-
-### Step 5: Link test
-
-The Mac can read the arm and camera and command a small motion, which confirms the whole serial and camera path before any teleoperation work.
-
-`test_follower.py` connects the arm with the camera and reads one observation:
-
-```python
-from lerobot.cameras.opencv import OpenCVCameraConfig
-from lerobot.robots.so_follower import SOFollower, SOFollowerRobotConfig
-
-config = SOFollowerRobotConfig(
-    port="/dev/tty.usbmodem5C931508261",
-    id="my_follower",
-    arm_profile="am-follower-6dof",
-    cameras={"camera2": OpenCVCameraConfig(index_or_path=2, width=640, height=480, fps=30)},
-)
-robot = SOFollower(config)
-robot.connect()
-obs = robot.get_observation()   # joint .pos values in degrees + camera frame (480, 640, 3)
-robot.disconnect()
-```
-
-Run it from the repo root:
-
-```bash
-python test_follower.py
-```
-
-The verified output was seven joint readings (`shoulder_pan.pos` through `gripper.pos`) and `camera2: image (480, 640, 3)`.
-
-`test_move.py` reads the current positions, ramps `shoulder_pan` by +5 degrees over about 0.5 s with `robot.send_action(...)`, and ramps back:
-
-```bash
-python test_move.py
-```
-
-The base moved and returned, so the Mac can command the arm. Connecting turns servo torque on, so keep clear of the joints and the gripper, and keep a hand near the 12 V plug.
+Run `python scripts/check_leader.py` to read the leader while moving one joint by hand. Use `python scripts/check_joint.py` for a bounded, single-joint follower response test. Then open the [teleoperation session](scripts/README.md#record-and-review) and test each joint's direction before collecting a take.
 
 ### Step 6: URDF for IK
 
@@ -284,8 +145,8 @@ python build_urdf.py     # axes + tip link, then regenerate am-arm200-ik.urdf
 **How LeRobot's IK uses the URDF.** `src/lerobot/model/kinematics.py` defines `RobotKinematics(urdf_path, target_frame_name, joint_names)`, built on `placo`:
 
 - `forward_kinematics(joint_pos_deg)` returns a 4x4 pose of the target frame.
-- `inverse_kinematics(current_joint_pos, desired_ee_pose, position_weight=1.0, orientation_weight=0.01)` returns joint angles in degrees. The default orientation weight is small and will be raised to follow the controller's rotation.
-- This project uses `urdf_path="assets/am_arm200/am-arm200-ik.urdf"`, `target_frame_name="gripper_tip"`, and the six arm joints as `joint_names`. The gripper is left out, since the trigger drives it.
+- `inverse_kinematics(current_joint_pos, desired_ee_pose, position_weight=1.0, orientation_weight=0.01)` returns joint angles in degrees.
+- This project uses `urdf_path="assets/am_arm200/am-arm200-ik.urdf"`, `target_frame_name="gripper_tip"`, and the six arm joints as `joint_names`. The gripper is controlled by the physical leader's gripper.
 - Run scripts from the repo root. `placo` treats a path it cannot find as a directory and reports a misleading `.../robot.urdf does not exist` error.
 
 LeRobot also ships `robot_kinematic_processor.py` with `EEReferenceAndDelta`, `EEBoundsAndSafety`, `InverseKinematicsEEToJoints` and `GripperVelocityToJoint`. These have been identified by name but not read or used yet.
@@ -337,7 +198,7 @@ python align_check.py
 | Gripper pointing axis | Green, the local y of `left_Fixed_Jaw`: the axis that stays still when the wrist rolls |
 | Tip frame | 70 mm along +y lands at the midpoint between the fingertips |
 
-Not checked: the gripper jaw joint (driven directly by the trigger, not by IK) and workspace accuracy beyond the tested motions.
+The URDF check covered the six arm joints and tip frame. The physical leader's gripper provides the separate gripper command.
 
 ### Step 8: Physical leader teleoperation and demonstration recording
 
@@ -345,29 +206,7 @@ Not checked: the gripper jaw joint (driven directly by the trigger, not by IK) a
 - [Setup and operating instructions](scripts/README.md) covers the Mac recorder, calibrations, joint mapping, diagnostics and replay.
 - [Leader calibration](calibrations/my_leader.json) and [follower calibration](calibrations/am200_follower.json) are specific to the trial hardware.
 
-### Earlier Step 8 plan for the Quest prototype
-
-These headings track the earlier controller approach.
-
-#### 8.1 Choose and set up the teleoperation software
-
-#### 8.2 Connect the Quest to the Mac
-
-#### 8.3 Connect and check the arm
-
-#### 8.4 Adapt the robot model and interface
-
-#### 8.5 Map the controller to the arm
-
-#### 8.6 Calculate and limit joint commands
-
-#### 8.7 Test without moving the arm
-
-#### 8.8 Test on the physical arm
-
-#### 8.9 Integrate demonstration recording
-
-#### 8.10 Record a pilot, then demonstrations
+Open the [Mac recorder launcher](Record%20AM-ARM200%20Training%20Episodes.command) or run `python scripts/record_collection.py`. Choose the take duration, reset the object, and press Enter. Move the physical leader to demonstrate the task. When the take finishes, keep it only if the object was released inside the box.
 
 ### Step 9: Check the demonstration dataset
 
@@ -453,8 +292,7 @@ The two that cost the most time were the stale IK URDF and the narrow lift and e
 - **macOS camera IDs** include the built-in camera and any nearby iPhone. Check the saved test frames to see which is which.
 - **Torque.** Connecting a follower turns torque on. Scripts that call `robot.bus.disable_torque()` leave the arm limp, so support it by hand.
 - **The calibration file lives outside the repo**, under `~/.cache/huggingface/`. Back it up before reinstalling.
-- **Do not commit** `quest_teleop/*.pem`.
-- **Unconfirmed:** whether the URDF is the standard AM-ARM200 or the Pro. If it is the Pro, use the `am-follower-6dof-hd` arm profile and rerun the alignment check.
+- **Arm profile.** This recording uses the standard AM-ARM200 follower. Use `am-follower-6dof-hd` and recalibrate when switching to an AM-ARM200 Pro.
 
 ## References
 

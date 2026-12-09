@@ -2,8 +2,8 @@
 
 | Trial | Robot | Model | State |
 | --- | --- | --- | --- |
-| [1 · MicronArm](trial-1/README.md) | One arm and camera | ACT on AutoDL | Arm, camera and URDF verified. Teleoperation and training pending. |
-| [2 · Two MicronArms](trial-2/README.md) | Two AM-ARM200 arms connected to the Mac, using the Trial 1 setup | ACT on AutoDL | Planned. Two-arm integration and task pending. |
+| [1 · MicronArm](trial-1/README.md) | One physical leader, one follower and a camera | ACT on AutoDL | Teleoperation verified. Recording in progress. |
+| [2 · Two MicronArms](trial-2/README.md) | Two physical AM-ARM200 leader–follower pairs connected to the Mac | ACT on AutoDL | Planned. Two-arm integration and task pending. |
 | [3 · Full MicronBot](trial-3/README.md) | Two arms, cameras, lift and mobile base | ACT on AutoDL | Planned. Pi SSH access is the first blocker. |
 | [4 · Full MicronBot](trial-4/README.md) | Same full robot as Trial 3 | Fine-tune pi_0 and GR00T on AutoDL | Planned after Trial 3. |
 
@@ -13,8 +13,8 @@
 
 ```mermaid
 flowchart LR
-    Q["Quest 3 controllers"] --> M["Mac · teleoperation and recording"]
-    M -->|"USB"| A["Servo adapter · MicronArm"]
+    L["Physical AM-ARM200 leader"] -->|"USB"| M["Mac · teleoperation and recording"]
+    M -->|"USB"| A["AM-ARM200 follower"]
     C["Camera"] -->|"USB"| M
     M --> D["Demonstration dataset"]
     D --> G["AutoDL GPU · ACT training"]
@@ -29,9 +29,9 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Q["Quest 3 controllers"] --> M["Mac · two-arm teleoperation and recording"]
-    M -->|"USB"| L["Servo adapter · left MicronArm"]
-    M -->|"USB"| R["Servo adapter · right MicronArm"]
+    D1["Left and right physical leaders"] -->|"USB"| M["Mac · two-arm teleoperation and recording"]
+    M -->|"USB"| L["Servo adapter · left follower"]
+    M -->|"USB"| R["Servo adapter · right follower"]
     C["Trial 1 camera · additional views TBD"] -->|"USB"| M
     M --> D["Two-arm demonstration dataset"]
     D --> G["AutoDL GPU · ACT training"]
@@ -46,7 +46,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Q["Quest 3 controllers"] --> M["Mac · teleoperation client"]
+    D1["Left and right physical leaders"] -->|"USB"| M["Mac · teleoperation client"]
     M <-->|"LAN · commands, state, cameras"| P["Raspberry Pi 5 · robot host"]
     P --> L["Left arm adapter"]
     P --> R["Right arm adapter"]
@@ -65,7 +65,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    D["Trial 3 full-robot demonstrations"] --> P["AutoDL GPU · pi_0 fine-tuning"]
+    D["Trial 3 demonstrations<br/>physical leader and follower arms"] --> P["AutoDL GPU · pi_0 fine-tuning"]
     D --> G["AutoDL GPU · GR00T fine-tuning"]
     P --> E["Evaluate on full MicronBot"]
     G --> E
