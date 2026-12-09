@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-    Q["Quest 3 controllers"] --> M["Mac · teleoperation and recording"]
+    L["AM-ARM200 leader"] --> M["Mac · teleoperation and recording"]
     M -->|"USB"| A["Servo adapter · MicronArm"]
     C["Camera"] -->|"USB"| M
     M --> D["Demonstration dataset"]
@@ -18,23 +18,23 @@ flowchart LR
 
 ### Status
 
-The arm, camera, calibration and URDF are set up and verified on the Mac. The existing Quest stream is a prototype. The Step 8 teleoperation and recording solution is to be determined. Trial 2 adds a second arm. Trial 3 moves to the full robot on a Raspberry Pi 5.
+The current recording setup uses an AM-ARM200 leader and follower on the Mac with a GC02 USB camera. The training dataset contains **2/50 accepted demonstrations** in this snapshot. The Quest work below documents the earlier prototype. Trial 2 adds a second arm, and Trial 3 moves to the full robot on a Raspberry Pi 5.
 
 | Step | Item | State | Note |
 | --- | --- | --- | --- |
 | 1 | Install LeRobot on the Mac | Done | `lerobot_alohamini` installed |
 | 2 | Find the servo adapter port | Done | Recheck if the port changes |
 | 3 | Calibrate the follower arm | Done | Lift and elbow ranges look narrow, see Gotchas |
-| 4 | Set up the USB camera | Done | 640×480 at 30 fps |
+| 4 | Set up the USB camera | Done | GC02 footage stored at 640×360 and 8 fps |
 | 5 | Test joint readings, camera and small motion | Done | |
 | 6 | Prepare the URDF for IK | Done | Calibration limits, axis corrections and tip frame added |
 | 7 | Check URDF alignment against the arm | Done | Zero pose, six joint directions and tip |
-| 8 | Quest teleoperation and demonstration recording | Not started | Teleoperation and recording solution to be determined. |
-| 9 | Check the demonstration dataset | Not started | Follows recording in Step 8 |
+| 8 | Leader-arm teleoperation and demonstration recording | In progress | Physical leader and follower, live preview and per-take review |
+| 9 | Check the demonstration dataset | In progress | Verified camera video, actions and follower joint states |
 | 10 | Train ACT | Not started | Planned on an AutoDL cloud GPU |
 | 11 | Evaluate ACT on the arm | Not started | About 20 attempts per checkpoint, then iterate |
 
-### Architecture
+### Earlier Quest architecture
 
 The Mac does the work of both the Raspberry Pi and the PC: it reads the Quest, computes the IK and drives the arm over USB.
 
@@ -48,9 +48,9 @@ flowchart LR
 
 Solid boxes work and are verified today. The Quest-to-Mac link and the retarget and IK stage are not confirmed or built yet. Trial 2 explores two-arm control. Trial 3 plans to connect the full robot through a Pi 5 host.
 
-### Hardware and software
+### Hardware and software for the earlier Quest prototype
 
-The setup is one AM-ARM200 follower arm and one USB camera driven from a Mac, with Quest 3 controllers acting as the leader.
+The prototype used one AM-ARM200 follower and one USB camera on a Mac, with Quest 3 controllers intended as the leader.
 
 **Hardware**
 
@@ -339,9 +339,15 @@ python align_check.py
 
 Not checked: the gripper jaw joint (driven directly by the trigger, not by IK) and workspace accuracy beyond the tested motions.
 
-### Step 8: Quest 3 teleoperation and demonstration recording
+### Step 8: Physical leader teleoperation and demonstration recording
 
-Teleoperation and recording solution to be determined. Detailed instructions will be added later.
+- [Recordings](recordings/README.md) contains every saved pilot and the accepted training dataset.
+- [Setup and operating instructions](scripts/README.md) covers the Mac recorder, calibrations, joint mapping, diagnostics and replay.
+- [Leader calibration](calibrations/my_leader.json) and [follower calibration](calibrations/am200_follower.json) are specific to the trial hardware.
+
+### Earlier Step 8 plan for the Quest prototype
+
+These headings track the earlier controller approach.
 
 #### 8.1 Choose and set up the teleoperation software
 
@@ -432,7 +438,7 @@ lerobot-rollout \
 4. Run about 20 attempts, resetting the scene each time. Record the checkpoint, starting conditions, success or failure and failure mode. Calculate success rate as successful attempts divided by attempts.
 5. Review failures, collect more demonstrations for difficult cases, retrain and repeat the same evaluation. Record the dataset, checkpoint and results to complete Trial 1.
 
-Steps 9–11 are planned. Training and rollout commands follow the [AM-ARM200 guide](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md).
+Dataset review is in progress. Training and rollout commands follow the [AM-ARM200 guide](https://github.com/liyiteng/lerobot_alohamini/blob/main/docs/alohamini/am-arm200.md).
 
 ## Gotchas
 

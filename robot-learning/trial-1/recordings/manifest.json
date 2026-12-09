@@ -1,0 +1,38 @@
+[
+  {
+    "dataset": "pilots/am_arm_test_pilot_20261209_142746",
+    "episodes": 1,
+    "frames": 156,
+    "fps": 8
+  },
+  {
+    "dataset": "pilots/am_arm_test_pilot_20261209_143136",
+    "episodes": 1,
+    "frames": 155,
+    "fps": 8
+  },
+  {
+    "dataset": "pilots/am_arm_test_pilot_20261209_143548",
+    "episodes": 1,
+    "frames": 350,
+    "fps": 8
+  },
+  {
+    "dataset": "pilots/am_arm_test_pilot_20261209_143848",
+    "episodes": 1,
+    "frames": 934,
+    "fps": 8
+  },
+  {
+    "dataset": "pilots/am_arm_test_pilot_20261209_144254",
+    "episodes": 1,
+    "frames": 1399,
+    "fps": 8
+  },
+  {
+    "dataset": "am_arm_training_50",
+    "episodes": 2,
+    "frames": 2332,
+    "fps": 8
+  }
+]
